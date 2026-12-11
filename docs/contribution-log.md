@@ -44,11 +44,11 @@ not verified completed contributions.
 
 | Date | Member | Issue | Contribution | Commit / PR | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | Maryam Elhabal | #1 | Defined the project scope, problem statement, intended users, and key user workflows. | TBD | docs/proposal/CloudProposal.pdf |
-| 2026-12-05 | Maryam Elhabal | #1 | Designed the initial AWS cloud architecture and selected the proposed technologies. | TBD | docs/architecture/initial-architecture.drawio |
-| 2026-12-05 | Maryam Elhabal | #1 | Prepared the project proposal and preliminary risk assessment. | TBD | docs/proposal/CloudProposal.pdf |
-| 2026-12-05 | Maryam Elhabal | #1 | Reviewed and corrected the preliminary AWS cost estimate. | TBD | docs/proposal/CloudProposal.pdf |
-| 2026-12-11 | Maryam Elhabal | #1 | Prepared and uploaded the public proposal and initial architecture deliverables. | TBD | docs/proposal/ and docs/architecture/ |
+| 2026-12-05 | Maryam Elhabal | #1 | Defined the project scope, problem statement, intended users, and key user workflows. | [730fd43](../../commit/730fd43) / #16 | [Proposal PDF](proposal/CloudProposal.pdf) |
+| 2026-12-05 | Maryam Elhabal | #1 | Designed the initial AWS cloud architecture and selected the proposed technologies. | [2c5742f](../../commit/2c5742f) / #16 | [Architecture Diagram](architecture/initial-architecture.drawio) |
+| 2026-12-05 | Maryam Elhabal | #1 | Prepared the project proposal and preliminary risk assessment. | [730fd43](../../commit/730fd43) / #16 | [Proposal PDF](proposal/CloudProposal.pdf) |
+| 2026-12-05 | Maryam Elhabal | #1 | Reviewed and corrected the preliminary AWS cost estimate. | [730fd43](../../commit/730fd43) / #16 | [Proposal PDF](proposal/CloudProposal.pdf) |
+| 2026-12-11 | Maryam Elhabal | #1 | Prepared and uploaded the public proposal and initial architecture deliverables. | [730fd43](../../commit/730fd43), [2c5742f](../../commit/2c5742f) / #16 | [Proposal](proposal/) and [Architecture](architecture/) |
 
 
 
