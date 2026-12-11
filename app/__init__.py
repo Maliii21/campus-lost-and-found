@@ -1,7 +1,7 @@
 
 import os
 
-from flask import Flask
+from flask import Flask, flash, render_template
 
 
 def create_app():
@@ -25,9 +25,24 @@ def create_app():
         ).split(",")
     }
 
+    # Limit the total HTTP request size
+    app.config["MAX_CONTENT_LENGTH"] = (
+        app.config["MAX_UPLOAD_SIZE_MB"] + 1
+    ) * 1024 * 1024
+
     # Register application routes
     from .routes import main
 
     app.register_blueprint(main)
+
+    # Handle oversized HTTP requests
+    @app.errorhandler(413)
+    def request_too_large(error):
+        flash(
+            "The submitted request is too large.",
+            "danger"
+        )
+
+        return render_template("report.html"), 413
 
     return app

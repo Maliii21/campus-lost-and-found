@@ -4,8 +4,13 @@ from flask import (
     render_template,
     request,
     flash,
-    current_app
+    current_app,
+    redirect,
+    url_for
 )
+
+from .db import insert_report
+
 
 main = Blueprint("main", __name__)
 
@@ -144,10 +149,47 @@ def report():
 
             return render_template("report.html"), 400
 
-        # Database and storage integration will be added later
+
+        # Image storage integration is pending
+        if image and image.filename:
+            flash(
+                "Image upload is not available yet. "
+                "No report was saved.",
+                "warning"
+            )
+
+            return render_template("report.html"), 503
+
+        # Save report to PostgreSQL
+        try:
+            report_id = insert_report(
+                item_name=item_name,
+                description=description,
+                category=category,
+                location=location,
+                report_type=report_type,
+                image_key=None
+            )
+
+        except Exception:
+            current_app.logger.exception(
+                "Failed to save report to PostgreSQL."
+            )
+
+            flash(
+                "Unable to save the report. Please try again.",
+                "danger"
+            )
+
+            return render_template("report.html"), 500
+
+        # Display success message
         flash(
-            "Report storage is not available yet. No report was saved.",
-            "warning"
+            f"Report submitted successfully. Report ID: {report_id}",
+            "success"
         )
+
+        return redirect(url_for("main.report"))
+
 
     return render_template("report.html")
