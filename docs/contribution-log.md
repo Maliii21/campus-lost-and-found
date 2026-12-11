@@ -49,10 +49,10 @@ not verified completed contributions.
 | 2026-12-05 | Maryam Elhabal | #1 | Prepared the project proposal and preliminary risk assessment. | [730fd43](../../commit/730fd43) / #16 | [Proposal PDF](proposal/CloudProposal.pdf) |
 | 2026-12-05 | Maryam Elhabal | #1 | Reviewed and corrected the preliminary AWS cost estimate. | [730fd43](../../commit/730fd43) / #16 | [Proposal PDF](proposal/CloudProposal.pdf) |
 | 2026-12-11 | Maryam Elhabal | #1 | Prepared and uploaded the public proposal and initial architecture deliverables. | [730fd43](../../commit/730fd43), [2c5742f](../../commit/2c5742f) / #16 | [Proposal](proposal/) and [Architecture](architecture/) |
-| 2026-12-11 | Maryam Elhabal | #2 | Configured AWS Pricing Calculator estimates for EC2, EBS, snapshots, S3, data transfer, and public IPv4. | Pending PR | `evidence/milestone-a/cost-estimation/` |
-| 2026-12-11 | Maryam Elhabal | #2 | Calculated the adjusted monthly infrastructure cost and compared conservative and alternative pricing scenarios. | Pending PR | `docs/cost/preliminary-cost-estimate.md` |
-| 2026-12-11 | Maryam Elhabal | #2 | Identified hidden costs, budget risks, and cost optimization strategies. | Pending PR | `docs/cost/preliminary-cost-estimate.md` |
-| 2026-12-11 | Maryam Elhabal | #2 | Prepared the preliminary cost estimation document, budget monitoring plan, and supporting pricing evidence. | Pending PR | `docs/cost/preliminary-cost-estimate.md` |
+| 2026-12-11 | Maryam Elhabal | #2 | Configured AWS Pricing Calculator estimates for EC2, EBS, snapshots, S3, data transfer, and public IPv4. | #18 | `evidence/milestone-a/cost-estimation/` |
+| 2026-12-11 | Maryam Elhabal | #2 | Calculated the adjusted monthly infrastructure cost and compared conservative and alternative pricing scenarios. | #18 | `docs/cost/preliminary-cost-estimate.md` |
+| 2026-12-11 | Maryam Elhabal | #2 | Identified hidden costs, budget risks, and cost optimization strategies. | #18 | `docs/cost/preliminary-cost-estimate.md` |
+| 2026-12-11 | Maryam Elhabal | #2 | Prepared the preliminary cost estimation document, budget monitoring plan, and supporting pricing evidence. | #18 | `docs/cost/preliminary-cost-estimate.md` |
 
 
 
