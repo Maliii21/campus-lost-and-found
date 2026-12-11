@@ -217,3 +217,8 @@ A single-table database design is sufficient for the two core user workflows.
 The use of predefined categories avoids the need for additional tables and relationships.
 
 Separating structured report information from image files allows the application to use PostgreSQL and Amazon S3 according to their respective storage purposes.
+### 7.7. Entity Relationship Diagram
+
+The following ERD illustrates the database schema of the Campus Lost-and-Found application.
+
+![Database ERD](database-erd.png)
