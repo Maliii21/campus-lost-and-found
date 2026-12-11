@@ -139,7 +139,7 @@ If a required storage operation fails, the application displays an error instead
 | / | GET | Render the application home page. |
 | /report | GET | Render the item reporting form. |
 | /report | POST | Validate submitted data, process the image upload, and store the report. |
-| /search | GET | Accept search criteria, retrieve matching reports, and display the results. |
+| /search | GET | Search and filter reports by item name, report type, category, and location, and display matching results. |
 
 ### 6.3. Application Interface
 
