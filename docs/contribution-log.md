@@ -1,0 +1,95 @@
+# Individual Contribution Log
+
+## Campus Lost-and-Found
+CSE363 — Cloud Computing Course Project
+
+## 1. Purpose
+
+This document records individual team contributions
+throughout the project lifecycle.
+
+Each contribution should be traceable to GitHub Issues,
+commits, pull requests, implementation files, research,
+test results, or other supporting evidence.
+
+## 2. Team Members and Responsibilities
+
+| Team Member | Assigned Role |
+|---|---|
+| Maryam Elhabal | Solution Architect / Researcher |
+| Catherine Adel | AWS Compute & Networking |
+| Omar Ali | Identity & Storage |
+| Mohamed Ibrahim | Docker & Deployment |
+| Andrew Gamal | Automation & Cost |
+| Mahmoud Ahmed | Testing & Documentation |
+
+Assigned responsibilities represent planned work,
+not verified completed contributions.
+
+## 3. Contribution Guidelines
+
+- Record contributions throughout the project.
+- Record only work that has actually been performed.
+- Use the actual date of the contribution.
+- Reference the relevant GitHub Issue.
+- Include commit or pull request references when applicable.
+- Include supporting documentation or test evidence.
+- Identify individual responsibilities in collaborative work.
+- Record technical research and engineering decisions.
+- Document testing, troubleshooting, and peer reviews.
+- Never include credentials or sensitive information.
+- Ensure contribution records accurately reflect actual work.
+
+## 4. Milestone A — Proposal and Architecture Approval
+
+| Date | Member | Issue | Contribution | Commit / PR | Evidence |
+|---|---|---|---|---|---|
+
+## 5. Milestone B — Technical Checkpoint
+
+| Date | Member | Issue | Contribution | Commit / PR | Evidence |
+|---|---|---|---|---|---|
+
+## 6. Milestone C — Final Submission
+
+| Date | Member | Issue | Contribution | Commit / PR | Evidence |
+|---|---|---|---|---|---|
+
+## 7. Collaborative Work
+
+Record tasks involving multiple team members and
+describe each member's individual contribution.
+
+| Date | Task | Members | Individual Responsibilities | Evidence |
+|---|---|---|---|---|
+
+## 8. Peer Reviews
+
+| Date | Reviewer | Author | Pull Request | Review Summary |
+|---|---|---|---|---|
+
+## 9. Individual Contribution Summary
+
+Complete this section before the final submission
+using verified contribution records.
+
+| Team Member | Technical Contributions | Research / Documentation | Testing / Review | Evidence References |
+|---|---|---|---|---|
+| Maryam Elhabal | Pending | Pending | Pending | Pending |
+| Catherine Adel | Pending | Pending | Pending | Pending |
+| Omar Ali | Pending | Pending | Pending | Pending |
+| Mohamed Ibrahim | Pending | Pending | Pending | Pending |
+| Andrew Gamal | Pending | Pending | Pending | Pending |
+| Mahmoud Ahmed | Pending | Pending | Pending | Pending |
+
+## 10. Final Verification
+
+- [ ] All members have documented their contributions.
+- [ ] Technical contributions are recorded for every member.
+- [ ] GitHub Issue references are accurate.
+- [ ] Commit and pull request references are verified.
+- [ ] Supporting evidence is available.
+- [ ] Collaborative contributions are clearly identified.
+- [ ] No sensitive information is included.
+- [ ] The contribution summary is consistent with the final report.
+- [ ] All team members have reviewed their records.
