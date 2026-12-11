@@ -1,0 +1,94 @@
+# ==========================================
+# Campus Lost-and-Found — Docker Exclusions
+# ==========================================
+
+# Git and GitHub
+.git/
+.github/
+.gitignore
+**/.gitkeep
+
+# Environment variables and secrets
+.env
+.env.*
+secrets/
+credentials/
+credentials.json
+aws-credentials.json
+secrets.json
+
+# AWS credentials and private keys
+.aws/
+**/*.pem
+**/*.key
+**/*.ppk
+**/*.p12
+**/*.pfx
+**/id_rsa
+**/id_ed25519
+
+# Python generated files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Flask local instance files
+instance/
+
+# Local database and runtime data
+pgdata/
+postgres-data/
+local-data/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Database backups
+backups/
+**/*.dump
+**/*.backup
+
+# Local uploads
+uploads/
+app/static/uploads/
+
+# Logs and temporary files
+**/*.log
+logs/
+tmp/
+temp/
+**/*.tmp
+
+# Testing and coverage
+tests/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Documentation and project evidence
+docs/
+evidence/
+README.md
+
+# IDE and editor settings
+.vscode/
+.idea/
+**/*.swp
+**/*.swo
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
