@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Report Item | Campus Lost-and-Found
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h1 class="h2 mb-3">Report an Item</h1>
+
+                <p class="text-muted">
+                    Complete the form to report a lost or found item.
+                </p>
+
+                <form action="/report"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    <!-- Report Type -->
+                    <div class="mb-3">
+                        <label for="report_type" class="form-label">
+                            Report Type *
+                        </label>
+
+                        <select id="report_type"
+                                name="report_type"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select report type</option>
+                            <option value="Lost">Lost</option>
+                            <option value="Found">Found</option>
+
+                        </select>
+                    </div>
+
+                    <!-- Item Name -->
+                    <div class="mb-3">
+                        <label for="item_name" class="form-label">
+                            Item Name *
+                        </label>
+
+                        <input type="text"
+                               id="item_name"
+                               name="item_name"
+                               class="form-control"
+                               placeholder="e.g. Black backpack"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            Description *
+                        </label>
+
+                        <textarea id="description"
+                                  name="description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Describe the item..."
+                                  required></textarea>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label for="category" class="form-label">
+                            Category *
+                        </label>
+
+                        <select id="category"
+                                name="category"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Bags">Bags</option>
+                            <option value="Books &amp; Stationery">
+                                Books &amp; Stationery
+                            </option>
+                            <option value="Keys">Keys</option>
+                            <option value="ID Cards">ID Cards</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="mb-3">
+                        <label for="location" class="form-label">
+                            Location *
+                        </label>
+
+                        <input type="text"
+                               id="location"
+                               name="location"
+                               class="form-control"
+                               placeholder="e.g. Engineering Building"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <!-- Optional Image -->
+                    <div class="mb-4">
+                        <label for="image" class="form-label">
+                            Item Image (Optional)
+                        </label>
+
+                        <input type="file"
+                               id="image"
+                               name="image"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               aria-describedby="image-help">
+
+                        <div id="image-help" class="form-text">
+                            JPG, JPEG, PNG or WEBP.
+                            Maximum size: 5 MB.
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Submit Report
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-3">
+                    <a href="/" class="text-secondary">
+                        Back to Home
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
