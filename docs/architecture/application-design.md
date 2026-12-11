@@ -148,3 +148,72 @@ The application interface will use HTML, CSS, and Bootstrap with Flask templates
 The Flask application will be accessible through port 5000. PostgreSQL will communicate with the application through the internal Docker network without publishing its database port.
 
 The interface will remain simple and focus on the two core user workflows defined in the project proposal.
+
+## 7. Database Design
+
+### 7.1. Database Overview
+
+PostgreSQL will be used as the relational database for storing lost and found item reports.
+
+The application requires a single table named `reports` to support the reporting and search workflows without unnecessary database complexity.
+
+Item images will be stored in Amazon S3, while their corresponding object keys will be stored in PostgreSQL.
+
+### 7.2. Reports Table Schema
+
+| Column | Data Type | Constraints | Description |
+|---|---|---|---|
+| id | INTEGER | PRIMARY KEY, GENERATED ALWAYS AS IDENTITY | Unique report identifier. |
+| item_name | VARCHAR(100) | NOT NULL | Name of the reported item. |
+| description | TEXT | NOT NULL | Detailed description of the item. |
+| category | VARCHAR(50) | NOT NULL | Item category. |
+| location | VARCHAR(150) | NOT NULL | Location where the item was lost or found. |
+| report_type | VARCHAR(5) | NOT NULL, CHECK | Report type: Lost or Found. |
+| image_key | TEXT | Nullable | Object key of the associated image in Amazon S3. |
+| created_at | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Date and time of report creation. |
+
+### 7.3. Supported Categories
+
+The application will support the following predefined categories:
+
+- Electronics
+- Bags
+- Books & Stationery
+- Keys
+- ID Cards
+- Clothing
+- Other
+
+The reporting form and search interface will use the same category values.
+
+### 7.4. Data Validation
+
+- All report fields are required except the image.
+- Required text fields must not be empty or contain only whitespace.
+- Report type must be either Lost or Found.
+- Category must match one of the predefined categories.
+- Text fields must comply with the defined database length limits.
+- Report identifiers and creation timestamps are generated automatically.
+- Database queries will use parameterized statements to prevent SQL injection.
+
+### 7.5. Storage Responsibilities
+
+**PostgreSQL**
+
+Stores structured report information and the associated S3 object key.
+
+**Amazon EBS**
+
+Provides persistent storage for PostgreSQL data on the EC2 instance.
+
+**Amazon S3**
+
+Stores uploaded item images. Images will remain private and will be accessed through authorized mechanisms.
+
+### 7.6. Design Rationale
+
+A single-table database design is sufficient for the two core user workflows.
+
+The use of predefined categories avoids the need for additional tables and relationships.
+
+Separating structured report information from image files allows the application to use PostgreSQL and Amazon S3 according to their respective storage purposes.
