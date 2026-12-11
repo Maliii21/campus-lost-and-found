@@ -43,7 +43,14 @@ not verified completed contributions.
 ## 4. Milestone A — Proposal and Architecture Approval
 
 | Date | Member | Issue | Contribution | Commit / PR | Evidence |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Maryam Elhabal | #1 | Defined the project scope, problem statement, intended users, and key user workflows. | TBD | docs/proposal/CloudProposal.pdf |
+| 2026-12-05 | Maryam Elhabal | #1 | Designed the initial AWS cloud architecture and selected the proposed technologies. | TBD | docs/architecture/initial-architecture.drawio |
+| 2026-12-05 | Maryam Elhabal | #1 | Prepared the project proposal and preliminary risk assessment. | TBD | docs/proposal/CloudProposal.pdf |
+| 2026-12-05 | Maryam Elhabal | #1 | Reviewed and corrected the preliminary AWS cost estimate. | TBD | docs/proposal/CloudProposal.pdf |
+| 2026-12-11 | Maryam Elhabal | #1 | Prepared and uploaded the public proposal and initial architecture deliverables. | TBD | docs/proposal/ and docs/architecture/ |
+
+
 
 ## 5. Milestone B — Technical Checkpoint
 

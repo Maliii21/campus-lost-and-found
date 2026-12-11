@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Architecture" id="0">
+    <mxGraphModel dx="2769" dy="1693" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="650" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cloud" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aab8c4;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;verticalAlign=top;spacingTop=10;fontSize=16;" value="&lt;b&gt;AWS Cloud — us-east-1&lt;/b&gt;" vertex="1">
+          <mxGeometry height="570" width="920" x="230" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f8fb;strokeColor=#aab8c4;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;verticalAlign=top;spacingTop=10;fontSize=16;" value="&lt;b&gt;AWS VPC — 10.0.0.0/16&lt;/b&gt;" vertex="1">
+          <mxGeometry height="505" width="600" x="250" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="pub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf7fa;strokeColor=#80aab9;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;verticalAlign=top;spacingTop=8;" value="&lt;b&gt;Public subnet — 10.0.1.0/24&lt;/b&gt;&lt;br&gt;Route: 0.0.0.0/0 → Internet Gateway" vertex="1">
+          <mxGeometry height="265" width="560" x="270" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e5eef6;strokeColor=#7399b1;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;verticalAlign=top;spacingTop=8;" value="&lt;b&gt;Amazon EC2 + Security Group&lt;/b&gt;&lt;br&gt;Linux Instance&amp;nbsp;&lt;b&gt;—&lt;/b&gt;&amp;nbsp;Docker Host&amp;nbsp;&lt;div&gt;Inbound: TCP 5000 (Public) · SSH 22 (Admin IP Only)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="190" width="530" x="285" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aab8c4;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Application Container&lt;/b&gt;&lt;div&gt;Python Flask&lt;br&gt;HTML / CSS / Bootstrap&lt;div&gt;Published Port: 5000&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="205" x="305" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aab8c4;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Database Container&lt;/b&gt;&lt;div&gt;&amp;nbsp;PostgreSQL&lt;div&gt;Internal Port: 5432&amp;nbsp;&lt;/div&gt;&lt;div&gt;Port NOT Published&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="205" x="585" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="priv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8496a8;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;dashed=1;" value="&lt;b&gt;Private subnet — 10.0.2.0/24&lt;/b&gt;&lt;br&gt;No route to Internet Gateway&lt;br&gt;&lt;br&gt;Reserved for Future Use&lt;div&gt;No NAT Gateway Required&lt;/div&gt;" vertex="1">
+          <mxGeometry height="145" width="560" x="270" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f8fb;strokeColor=#aab8c4;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Campus Users&lt;/b&gt;&lt;div&gt;Students, Faculty and Staff&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;div&gt;HTTP: 5000&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="185" x="-80" y="242.5" as="geometry" />
+        </mxCell>
+        <mxCell id="igw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf7fa;strokeColor=#80aab9;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Internet&lt;br&gt;Gateway&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="85" x="145" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7f5;strokeColor=#d5a09a;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Amazon S3&lt;/b&gt;&lt;br&gt;Lost &amp;amp; Found Item Images&lt;br&gt;Versioning Enabled&lt;div&gt;Block Public Access&lt;/div&gt;&lt;div&gt;Presigned URLs&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="235" x="890" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ebs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0faf5;strokeColor=#8abca7;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;Amazon EBS&lt;/b&gt;&lt;br&gt;Persistent Database Storage&lt;div&gt;Same AZ as EC2&lt;br&gt;Bind mount&lt;br&gt;Snapshot &amp;amp; Restore&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="235" x="890" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffaf0;strokeColor=#d5be78;strokeWidth=1.5;fontColor=#243447;fontSize=13;arcSize=8;" value="&lt;b&gt;IAM Role / Instance Profile&lt;/b&gt;&lt;br&gt;LabInstanceProfile&lt;br&gt;Least-Privilege Access (where permitted)&lt;br&gt;No Hard-Coded Credentials" vertex="1">
+          <mxGeometry height="100" width="235" x="890" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=11;labelBackgroundColor=#ffffff;" target="igw" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="igw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=11;labelBackgroundColor=#ffffff;" target="app" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=8;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;align=center;" target="db" value="">
+          <mxGeometry relative="1" x="0.0667" y="-53" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=11;labelBackgroundColor=#ffffff;" target="ebs" value="Persistent data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=11;labelBackgroundColor=#ffffff;entryX=0;entryY=0.5;startArrow=block;startFill=1;" target="s3" value="Image upload / retrieval">
+          <mxGeometry relative="1" x="0.1425" as="geometry">
+            <mxPoint x="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="310" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="iam" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#397b88;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#b48b35;exitX=0;exitY=0.5;entryX=1;entryY=0.95;" target="ec2" value="Role attached to EC2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bI7y2zDMOWthEm01S7ZU-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=light-dark(#36393D,#A9C4EB);" value="&lt;strong&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Campus Lost-and-Found System&lt;/font&gt;&lt;/strong&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Proposed AWS Cloud Architecture&lt;/font&gt;&lt;strong&gt;&lt;/strong&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="585" x="257.5" y="-30" as="geometry" />
+        </mxCell>
+        <mxCell id="bI7y2zDMOWthEm01S7ZU-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="&lt;font style=&quot;background-color: light-dark(#ffffff, var(--ge-dark-color, #121212)); font-size: 9px;&quot;&gt;Internal Docker Network – TCP 5432&lt;/font&gt;" vertex="1">
+          <mxGeometry height="17.5" width="220" x="440" y="265" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
