@@ -27,6 +27,8 @@
 | Database table | reports |
 | Maximum image size | 5 MiB |
 | Maximum HTTP request size | 6 MiB |
+| Temporary image storage | local-data/uploads/ |
+| Image storage configuration | LOCAL_UPLOAD_PATH |
 
 Flask was executed locally using a Python virtual environment. PostgreSQL was executed in an isolated temporary Docker container named `lostfound-test-db`.
 
@@ -109,6 +111,44 @@ Both records contained automatically generated timestamps.
 
 This test verified database recovery after stopping and restarting the same container.
 
+### 6.1. Local Image Storage Testing
+
+Following the implementation of the temporary local image storage module, six additional tests were performed on 12 December 2026.
+
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| IMG-01 | Submit a Lost report with a valid PNG image | Image and report saved successfully | Image saved locally; report ID 4 verified in PostgreSQL | PASS |
+| IMG-02 | Verify the stored image key | Database image key matches the local filename | Matching image key and local file verified | PASS |
+| IMG-03 | Submit a Found report without an image | Report saved with NULL image_key | Report ID 5 saved with NULL image_key | PASS |
+| IMG-04 | Submit an unsupported .txt file | HTTP 400; no file or database record created | HTTP 400; zero matching records; existing image unchanged | PASS |
+| IMG-05 | Simulate local image storage failure | HTTP 500; no report inserted | HTTP 500; FileExistsError logged; user-friendly error displayed; zero matching records | PASS |
+| IMG-06 | Simulate database connection failure after image upload | HTTP 500; temporary image removed; no report inserted | HTTP 500; connection refused; no additional image or report remained; existing data retained | PASS |
+
+**Local image verification:**
+
+| Property | Actual Result |
+|---|---|
+| Report ID | 4 |
+| Item name | Test Blue Backpack |
+| Report type | Lost |
+| Stored filename | 4990a982f75c42cf9969f3ae5d5ca048.png |
+| File size | 122,377 bytes |
+| Database image key | local/4990a982f75c42cf9969f3ae5d5ca048.png |
+
+**Failure simulation:**
+
+- Image storage failure was simulated by configuring the upload directory path to point to an existing text file.
+- Database failure was simulated by temporarily stopping the isolated PostgreSQL test container.
+- The normal upload directory configuration was restored.
+- PostgreSQL was restarted and verified using `pg_isready`.
+- The existing image remained present, and no additional image remained after the failed database submission.
+
+**Result:** All six local image storage tests passed based on the observed filesystem results, SQL queries, HTTP responses, and application logs.
+
+The successful image submission was verified through filesystem and database inspection rather than a browser success screenshot.
+
+These tests verify the temporary local storage implementation only and do not demonstrate Amazon S3 integration.
+
 ## 7. Testing Evidence
 
 Evidence directory: `evidence/milestone-b/application-testing/`
@@ -123,6 +163,8 @@ Evidence directory: `evidence/milestone-b/application-testing/`
 | [06-postgresql-records-verification.png](../evidence/milestone-b/application-testing/06-postgresql-records-verification.png) | Stored database records |
 | [07-database-failure-handling.png](../evidence/milestone-b/application-testing/07-database-failure-handling.png) | User-friendly database failure response |
 | [08-database-recovery.png](../evidence/milestone-b/application-testing/08-database-recovery.png) | Database restart and record verification |
+| [09-local-image-file-verification.png](../evidence/milestone-b/application-testing/09-local-image-file-verification.png) | Locally stored image filename and file size |
+| [10-local-image-database-verification.png](../evidence/milestone-b/application-testing/10-local-image-database-verification.png) | PostgreSQL report and matching local image key |
 
 ## 8. Observations and Limitations
 
@@ -130,16 +172,26 @@ Evidence directory: `evidence/milestone-b/application-testing/`
 - The browser requested `/favicon.ico` and received HTTP 404. The application logo loaded successfully.
 - The search endpoint was not implemented in the tested application version.
 - Actual image upload and retrieval through Amazon S3 remain pending integration.
-- Image content verification was not tested.
+- Image validation checks file extensions and sizes but does not verify the actual image content.
 - Docker Compose integration and container recreation persistence were outside this test scope.
 - Successful application submission after database recovery was not independently retested.
 - AWS deployment, EBS persistence, IAM, network security, and backup and restore testing remain pending.
 - The temporary PostgreSQL container is not a replacement for the project's Docker Compose implementation.
+- Temporary local image storage was implemented and tested successfully but does not replace Amazon S3.
+- Local image persistence across container recreation has not been verified.
+- Image cleanup was verified for the simulated database connection failure only. File storage and database insertion are not a single atomic transaction.
+- The final database inspection showed five records, including an additional Blue Notebook record with ID 3. This record was not present in the earlier documented recovery results. Its insertion time and circumstances were not investigated.
+- No existing database records or successfully stored images were deleted during the additional tests.
+- Authorized image retrieval and coordination of the final S3 storage interface remain pending.
 
 ## 9. Conclusion
 
 Local testing successfully verified the reporting interface, server-side validation, PostgreSQL connectivity, Lost and Found report creation, database record storage, optional image fields, and database failure handling.
 
-The implemented reporting workflow without image uploads is functional in the tested local environment.
+Six additional tests successfully verified temporary local image storage, database image key consistency, report submission without images, unsupported file rejection, image storage failure handling, and image cleanup following a simulated database connection failure.
+
+The implemented reporting workflow with and without optional images is functional in the tested local environment.
+
+The temporary local storage implementation does not replace Amazon S3, and the isolated PostgreSQL container does not replace the final Docker Compose deployment.
 
 Further integration testing is required after the remaining application and cloud infrastructure components are completed.

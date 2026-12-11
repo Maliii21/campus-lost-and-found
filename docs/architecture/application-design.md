@@ -105,7 +105,7 @@ Item images will be stored in Amazon S3, while their corresponding object keys w
 | category | VARCHAR(50) | NOT NULL | Item category. |
 | location | VARCHAR(150) | NOT NULL | Location where the item was lost or found. |
 | report_type | VARCHAR(5) | NOT NULL, CHECK | Report type: Lost or Found. |
-| image_key | TEXT | Nullable | Object key of the associated image in Amazon S3. |
+| image_key | TEXT | Nullable | Storage key of the associated image. Uses a temporary local key during local development and an S3 object key after cloud integration. |
 | created_at | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Date and time of report creation. |
 
 ### 7.3. Supported Categories
@@ -160,16 +160,43 @@ The following ERD illustrates the database schema of the Campus Lost-and-Found a
 
 ![Database ERD](database-erd.png)
 
+### 7.8. Temporary Local Image Storage
+
+Until Amazon S3 integration is available, the reporting workflow uses a temporary local image storage implementation for development and testing.
+
+The implementation is provided by `app/storage.py` and supports the following operations:
+
+- `upload_image(image)`: Stores an uploaded image and returns its storage key.
+- `delete_image(image_key)`: Removes a locally stored image when cleanup is required.
+
+The temporary storage configuration includes:
+
+- Default storage directory: `local-data/uploads/`.
+- Configurable storage path through `LOCAL_UPLOAD_PATH`.
+- Unique filenames generated using UUIDs.
+- Allowed file extensions: JPG, JPEG, PNG, and WEBP.
+- Maximum image size: 5 MiB.
+- Local image keys use the `local/` prefix.
+- Reports without images retain a NULL `image_key`.
+- Uploaded files are excluded from Git version control.
+- The storage directory is located outside the Flask static directory.
+
+The application stores the image before inserting the report into PostgreSQL. If image storage fails, the report is not inserted. If database insertion fails, the application attempts to remove the uploaded image.
+
+This implementation is a temporary development placeholder and does not replace Amazon S3. Image content validation, authorized image retrieval, and persistence across container recreation have not been implemented or verified for this local storage configuration.
+
+The storage interface remains subject to coordination with the team member responsible for Amazon S3 integration.
+
 ## 8. Implementation and Testing Status
 
 ### 8.1. Current Implementation Status
 
 | Requirement | Current Status |
 |---|---|
-| FR-01 — Report a lost item | Implemented and locally tested without image upload. |
+| FR-01 — Report a lost item | Implemented and locally tested, including temporary local image upload. |
 | FR-02 — Report a found item | Implemented and locally tested without image upload. |
-| FR-03 — Upload an image | Optional image input and server-side validation implemented. Amazon S3 integration pending. |
-| FR-04 — Persistent storage | PostgreSQL report storage implemented and locally tested. Amazon S3 and EBS integration pending. |
+| FR-03 — Upload an image | Optional image input, extension and size validation, and temporary local image storage implemented and tested. Amazon S3 integration pending. |
+| FR-04 — Persistent storage | PostgreSQL report storage and temporary local image storage implemented and locally tested. Amazon S3 and EBS integration pending. |
 | FR-05 — Search and filter reports | Pending search workflow integration. |
 | FR-06 — Retrieve and display reports | Pending search workflow and authorized image access integration. |
 
@@ -184,6 +211,12 @@ Local testing successfully verified:
 - Database record storage and optional image fields.
 - Database connection failure handling.
 - Database recovery and record retention after restarting the same test container.
+- Temporary local image upload and unique filename generation.
+- Matching local image keys in PostgreSQL.
+- Report submission without images after local storage integration.
+- Rejection of unsupported image extensions without creating files or database records.
+- Image storage failure handling without inserting incomplete reports.
+- Temporary image cleanup following a simulated database connection failure.
 
 Detailed test results and supporting evidence are available in:
 
@@ -192,8 +225,20 @@ Detailed test results and supporting evidence are available in:
 
 ### 8.3. Pending Integration
 
-The reporting workflow without image uploads is functional in the tested local environment.
+The reporting workflow with and without optional images is functional in the tested local environment using PostgreSQL and temporary local image storage.
 
-Further integration is required for Amazon S3 image storage, the search workflow, Docker Compose deployment, and AWS infrastructure.
+Further integration is required for:
+
+- Amazon S3 image storage.
+- Search and report retrieval.
+- Authorized image access.
+- Docker Compose deployment and integration testing.
+- AWS infrastructure and Amazon EBS persistence.
+
+The temporary local image storage implementation is not a replacement for Amazon S3.
 
 The temporary PostgreSQL container used during local testing does not replace the final Docker Compose deployment or demonstrate Amazon EBS persistence.
+
+Local image storage persistence across container recreation has not been verified. Image cleanup was verified for the simulated database connection failure but is not guaranteed for every possible failure scenario.
+
+The storage interface and remaining integration requirements are subject to team coordination.

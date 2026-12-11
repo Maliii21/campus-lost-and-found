@@ -10,7 +10,7 @@ from flask import (
 )
 
 from .db import insert_report
-
+from .storage import upload_image, delete_image
 
 main = Blueprint("main", __name__)
 
@@ -150,15 +150,24 @@ def report():
             return render_template("report.html"), 400
 
 
-        # Image storage integration is pending
-        if image and image.filename:
-            flash(
-                "Image upload is not available yet. "
-                "No report was saved.",
-                "warning"
-            )
+        # Store the optional image locally
+        image_key = None
 
-            return render_template("report.html"), 503
+        if image and image.filename:
+            try:
+                image_key = upload_image(image)
+
+            except Exception:
+                current_app.logger.exception(
+                    "Failed to store the uploaded image."
+                )
+
+                flash(
+                    "Unable to save the image. Please try again.",
+                    "danger"
+                )
+
+                return render_template("report.html"), 500
 
         # Save report to PostgreSQL
         try:
@@ -168,13 +177,23 @@ def report():
                 category=category,
                 location=location,
                 report_type=report_type,
-                image_key=None
+                image_key=image_key
             )
 
         except Exception:
             current_app.logger.exception(
                 "Failed to save report to PostgreSQL."
             )
+
+            # Attempt to remove the image if database insertion fails
+            if image_key:
+                try:
+                    delete_image(image_key)
+
+                except Exception:
+                    current_app.logger.exception(
+                        "Failed to remove the temporary image."
+                    )
 
             flash(
                 "Unable to save the report. Please try again.",

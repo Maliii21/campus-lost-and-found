@@ -1,5 +1,6 @@
 
 import os
+from pathlib import Path
 
 from flask import Flask, flash, render_template
 
@@ -24,6 +25,16 @@ def create_app():
             "jpg,jpeg,png,webp"
         ).split(",")
     }
+
+    # Temporary local image storage configuration
+    app.config["LOCAL_UPLOAD_PATH"] = os.getenv(
+        "LOCAL_UPLOAD_PATH",
+        str(
+            Path(app.root_path).parent
+            / "local-data"
+            / "uploads"
+        )
+    )
 
     # Limit the total HTTP request size
     app.config["MAX_CONTENT_LENGTH"] = (
