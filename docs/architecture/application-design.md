@@ -121,3 +121,30 @@ If a required storage operation fails, the application displays an error instead
 4. The application provides authorized access to associated images stored in Amazon S3, when available.
 5. The application displays matching reports.
 6. If no matching reports exist, the application displays an appropriate message.
+
+## 6. Application Pages and Routes
+
+### 6.1. Application Pages
+
+| Page | Template | Purpose |
+|---|---|---|
+| Home Page | index.html | Provide navigation to the two core user workflows. |
+| Report Item Page | report.html | Display the lost and found item reporting form. |
+| Search Page | search.html | Allow users to search and view existing reports. |
+
+### 6.2. Flask Routes
+
+| Route | HTTP Method | Description |
+|---|---|---|
+| / | GET | Render the application home page. |
+| /report | GET | Render the item reporting form. |
+| /report | POST | Validate submitted data, process the image upload, and store the report. |
+| /search | GET | Accept search criteria, retrieve matching reports, and display the results. |
+
+### 6.3. Application Interface
+
+The application interface will use HTML, CSS, and Bootstrap with Flask templates.
+
+The Flask application will be accessible through port 5000. PostgreSQL will communicate with the application through the internal Docker network without publishing its database port.
+
+The interface will remain simple and focus on the two core user workflows defined in the project proposal.
