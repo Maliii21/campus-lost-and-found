@@ -1,68 +1,4 @@
-# Application Design
-
-## 1. Overview
-
-Campus Lost-and-Found is a cloud-based application that allows university students, faculty members, and staff to report and search for lost and found items.
-
-## 2. Target Users
-
-- University students.
-- Faculty members.# Application Design
-
-## 1. Overview
-
-Campus Lost-and-Found is a cloud-based application that allows university students, faculty members, and staff to report and search for lost and found items.
-
-## 2. Target Users
-
-- University students.
-- Faculty members.
-- University staff.
-
-## 3. Functional Requirements
-
-| ID | Requirement | Description |
-|---|---|---|
-| FR-01 | Report a lost item | Allow users to submit information about a lost item. |
-| FR-02 | Report a found item | Allow users to submit information about a found item. |
-| FR-03 | Upload an image | Allow users to attach an optional image to a report. |
-| FR-04 | Persistent storage | Store report information in PostgreSQL and uploaded images in Amazon S3. |
-| FR-05 | Search and filter reports | Allow users to search by item name, report type, category, and location. |
-| FR-06 | Retrieve and display reports | Display matching reports and provide authorized access to associated images. |
-
-## 4. Application Scope
-
-The application provides a simple web interface supporting two core workflows:
-
-- Reporting lost and found items.
-- Searching and retrieving existing reports.
-
-The application uses synthetic demonstration data and does not require sensitive personal information.
-
-The application design focuses on the required cloud computing functionality without unnecessary additional features.
-- University staff.
-
-## 3. Functional Requirements
-
-| ID | Requirement | Description |
-|---|---|---|
-| FR-01 | Report a lost item | Allow users to submit information about a lost item. |
-| FR-02 | Report a found item | Allow users to submit information about a found item. |
-| FR-03 | Upload an image | Allow users to attach an optional image to a report. |
-| FR-04 | Persistent storage | Store report information in PostgreSQL and uploaded images in Amazon S3. |
-| FR-05 | Search and filter reports | Allow users to search by item name, report type, category, and location. |
-| FR-06 | Retrieve and display reports | Display matching reports and provide authorized access to associated images. |
-
-## 4. Application Scope
-
-The application provides a simple web interface supporting two core workflows:
-
-- Reporting lost and found items.
-- Searching and retrieving existing reports.
-
-The application uses synthetic demonstration data and does not require sensitive personal information.
-
-The application design focuses on the required cloud computing functionality without unnecessary additional features.# Application Design
+﻿# Application Design
 
 ## 1. Overview
 
@@ -217,8 +153,47 @@ A single-table database design is sufficient for the two core user workflows.
 The use of predefined categories avoids the need for additional tables and relationships.
 
 Separating structured report information from image files allows the application to use PostgreSQL and Amazon S3 according to their respective storage purposes.
+
 ### 7.7. Entity Relationship Diagram
 
 The following ERD illustrates the database schema of the Campus Lost-and-Found application.
 
 ![Database ERD](database-erd.png)
+
+## 8. Implementation and Testing Status
+
+### 8.1. Current Implementation Status
+
+| Requirement | Current Status |
+|---|---|
+| FR-01 — Report a lost item | Implemented and locally tested without image upload. |
+| FR-02 — Report a found item | Implemented and locally tested without image upload. |
+| FR-03 — Upload an image | Optional image input and server-side validation implemented. Amazon S3 integration pending. |
+| FR-04 — Persistent storage | PostgreSQL report storage implemented and locally tested. Amazon S3 and EBS integration pending. |
+| FR-05 — Search and filter reports | Pending search workflow integration. |
+| FR-06 — Retrieve and display reports | Pending search workflow and authorized image access integration. |
+
+### 8.2. Local Testing Results
+
+Local testing successfully verified:
+
+- Home page and reporting interface.
+- Eight server-side validation tests.
+- PostgreSQL database initialization and schema verification.
+- Successful Lost and Found report submissions.
+- Database record storage and optional image fields.
+- Database connection failure handling.
+- Database recovery and record retention after restarting the same test container.
+
+Detailed test results and supporting evidence are available in:
+
+- [Application Local Testing Results](../../tests/application-testing-results.md)
+- [Application Testing Evidence](../../evidence/milestone-b/application-testing/)
+
+### 8.3. Pending Integration
+
+The reporting workflow without image uploads is functional in the tested local environment.
+
+Further integration is required for Amazon S3 image storage, the search workflow, Docker Compose deployment, and AWS infrastructure.
+
+The temporary PostgreSQL container used during local testing does not replace the final Docker Compose deployment or demonstrate Amazon EBS persistence.
