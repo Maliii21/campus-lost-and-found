@@ -4,7 +4,7 @@ Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 
 ## 1. Connect
 
-    ssh -i ~/.ssh/<key>.pem ec2-user@<EC2_PUBLIC_IP>
+    ssh -i ~/.ssh/campus-lost-and-found-key.pem ec2-user@<EC2_PUBLIC_IP>
 
 ## 2. Reproducible installation (Amazon Linux 2023)
 

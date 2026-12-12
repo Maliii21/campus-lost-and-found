@@ -2,8 +2,6 @@
 
 Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 
-> Fill every `<...>` from the real console / CLI output. Do not write a value you did not verify.
-
 ## 1. Selected configuration
 
 | Item | Value |
@@ -41,5 +39,5 @@ Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 
 - Lab session lasts 4 hours; instances must be stopped/restarted per session.
 - Budget: $50 credits (Learner Lab).
-- IAM roles cannot be created; the pre-provisioned `LabInstanceProfile` is used.
-- `<add any other restriction you actually hit>`
+- The pre-provisioned `LabInstanceProfile` (LabRole) is used; no custom IAM role was created.
+- No other restriction blocked the provisioning of the VPC, EC2 instance and security group. One input error (a CIDR without `/32`) was rejected by AWS and corrected: `evidence/milestone-b/networking/22-troubleshooting-cidr-error-cloudshell.png`.

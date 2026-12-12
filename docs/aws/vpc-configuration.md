@@ -26,6 +26,8 @@ correctly isolated, zero-cost placeholder that demonstrates the design for a fut
 
 Verified with `scripts/aws/03-verify-infra.sh` on 2026-12-12 (account ID and administrator IP sanitized).
 Output: `evidence/milestone-c/networking/infra-verification.txt`; screenshots: `01a`-`01c` in the same folder.
+Route table associations and subnet settings were additionally confirmed in the AWS console
+(`02` to `08` in `evidence/milestone-c/networking/`).
 
 | Check | Expected | Actual | Status |
 |---|---|---|---|
@@ -35,3 +37,5 @@ Output: `evidence/milestone-c/networking/infra-verification.txt`; screenshots: `
 | NAT Gateway | none | none in the VPC | PASS |
 | Instance placement | public subnet, t3.small | subnet-01dd75d237752c354, t3.small | PASS |
 | Subnets | public 10.0.1.0/24 (auto-assign IP), private 10.0.2.0/24 | matches (MapPublicIpOnLaunch True / False) | PASS |
+| Route table associations | public subnet -> public RT, private subnet -> private RT (explicit, not the main table) | confirmed in console (`02`, `05`, `06`) | PASS |
+| Internet Gateway attachment | attached to the project VPC | state Attached (`07`) | PASS |
