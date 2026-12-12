@@ -9,16 +9,16 @@ Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 | Item | Value |
 |---|---|
 | Region | us-east-1 |
-| Availability Zone | us-east-1a (to be confirmed with Omar for the EBS data volume) |
-| AMI | Amazon Linux 2023 (latest via SSM parameter) - ID: `ami-077b05da33b42e8ba` |
+| Availability Zone | us-east-1a (shown in `16-ec2-instances-list-running.png`; to be confirmed with Omar for the EBS data volume) |
+| AMI | Amazon Linux 2023 (latest via SSM parameter) - `ami-077b05da33b42e8ba`, name `al2023-ami-2023.12.20261211.0-kernel-6.18-x86_64` (`19-ec2-ami-details.png`) |
 | Instance type | t3.small (2 vCPU, 2 GiB RAM) |
 | Root volume | 8 GB gp3 |
 | Subnet | public subnet `subnet-01dd75d237752c354` (10.0.1.0/24) |
 | Public IPv4 | auto-assigned (no Elastic IP -> changes after stop/start) |
 | IAM instance profile | LabInstanceProfile (LabRole) |
-| Metadata service | IMDSv2 required |
+| Metadata service | IMDSv2 required (confirmed in `18-ec2-networking-details.png`) |
 | Key pair | `campus-lost-and-found-key` (private key kept outside the repository) |
-| Instance ID | `i-0783d990204780091` |
+| Instance ID | `i-0783d990204780091` (`17-ec2-instance-summary.png`) |
 | Launch method | `scripts/aws/02-launch-ec2.sh` (AWS CLI, CloudShell) |
 
 ## 2. Selection rationale
@@ -33,9 +33,9 @@ Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 | Check | Expected | Actual | Status |
 |---|---|---|---|
 | Instance state | running | running at launch (script waited for `instance-running`) | PASS |
-| Status checks | 2/2 passed | script waited for `instance-status-ok` before printing the IP; console screenshot: `<add file name>` | PASS |
+| Status checks | all passed | Console shows 3/3 checks passed (`evidence/milestone-b/networking/16-ec2-instances-list-running.png`) | PASS |
 | Docker / Compose installed | versions printed | Docker 25.0.14, Compose v2.29.7, Git 2.50.1 (see server-bootstrap.md) | PASS |
-| Instance profile attached | LabInstanceProfile | launch accepted with `LabInstanceProfile`; console check: `<add screenshot>` | `<confirm>` |
+| Instance profile attached | LabInstanceProfile (LabRole) | IAM role LabRole shown (`20-ec2-security-tab-iam-role.png`) | PASS |
 
 ## 4. AWS Academy restrictions encountered
 
