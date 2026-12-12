@@ -1,0 +1,34 @@
+# VPC Configuration
+
+Related issues: #4, #10 | Requirement: R2 | Owner: Catherine Adel
+
+## 1. Resources
+
+| Resource | Value | Purpose |
+|---|---|---|
+| VPC | 10.0.0.0/16 - `<vpc-...>` | Isolated network for the project; DNS support + hostnames enabled |
+| Public subnet | 10.0.1.0/24 - `<subnet-...>` | Hosts the EC2 instance (Flask + PostgreSQL containers) |
+| Private subnet | 10.0.2.0/24 - `<subnet-...>` | Reserved for future internal-tier resources; currently empty |
+| Internet Gateway | `<igw-...>` | Internet connectivity for the public subnet only |
+| Public route table | `<rtb-...>` | `10.0.0.0/16 -> local`, `0.0.0.0/0 -> IGW`; associated with the public subnet |
+| Private route table | `<rtb-...>` | `10.0.0.0/16 -> local` only; associated with the private subnet |
+
+No NAT Gateway exists (about $0.045/h plus data charges, unnecessary here).
+
+## 2. Why the private subnet is unused
+
+The architecture runs both containers on one EC2 instance, so the database is isolated by the Docker Compose
+internal network and by an unpublished port 5432, not by a separate subnet. The private subnet is kept as a
+correctly isolated, zero-cost placeholder that demonstrates the design for a future multi-tier split
+(for example, moving PostgreSQL to its own instance).
+
+## 3. Verification (Issue #10)
+
+Output of `scripts/aws/03-verify-infra.sh` (sanitized): `evidence/milestone-c/networking/`
+
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| VPC CIDR | 10.0.0.0/16 | `<>` | `<>` |
+| Public RT default route | 0.0.0.0/0 -> IGW | `<>` | `<>` |
+| Private RT default route | none | `<>` | `<>` |
+| NAT Gateway | none | `<>` | `<>` |
