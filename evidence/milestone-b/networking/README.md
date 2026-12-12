@@ -27,3 +27,4 @@ source IP were blacked out before publication.
 | 20-ec2-security-tab-iam-role | IAM role LabRole and security group |
 | 21-ec2-sg-inbound-rules | Inbound rules: TCP 5000 and TCP 22 (no 5432) |
 | 22-troubleshooting-cidr-error-cloudshell | Malformed CIDR error (missing /32) and its correction |
+| 23-server-docker-versions | Docker 25.0.14, Docker Compose v2.29.7 and Git 2.50.1 on the server, and empty `docker ps` |
