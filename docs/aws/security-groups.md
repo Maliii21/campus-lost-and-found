@@ -2,7 +2,7 @@
 
 Related issues: #4, #10 | Requirements: R2, T6 | Owner: Catherine Adel
 
-## 1. Application security group: `campus-lost-and-found-app-sg` (`<sg-...>`)
+## 1. Application security group: `campus-lost-and-found-app-sg` (`sg-0336ffa0e16271c15`)
 
 ### Inbound
 

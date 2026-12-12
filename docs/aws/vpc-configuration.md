@@ -6,12 +6,12 @@ Related issues: #4, #10 | Requirement: R2 | Owner: Catherine Adel
 
 | Resource | Value | Purpose |
 |---|---|---|
-| VPC | 10.0.0.0/16 - `<vpc-...>` | Isolated network for the project; DNS support + hostnames enabled |
-| Public subnet | 10.0.1.0/24 - `<subnet-...>` | Hosts the EC2 instance (Flask + PostgreSQL containers) |
-| Private subnet | 10.0.2.0/24 - `<subnet-...>` | Reserved for future internal-tier resources; currently empty |
-| Internet Gateway | `<igw-...>` | Internet connectivity for the public subnet only |
-| Public route table | `<rtb-...>` | `10.0.0.0/16 -> local`, `0.0.0.0/0 -> IGW`; associated with the public subnet |
-| Private route table | `<rtb-...>` | `10.0.0.0/16 -> local` only; associated with the private subnet |
+| VPC | 10.0.0.0/16 - `vpc-0af625a9f5ba900db` | Isolated network for the project; DNS support + hostnames enabled |
+| Public subnet | 10.0.1.0/24 - `subnet-01dd75d237752c354` | Hosts the EC2 instance (Flask + PostgreSQL containers) |
+| Private subnet | 10.0.2.0/24 - `subnet-08278e06d0da8607d` | Reserved for future internal-tier resources; currently empty |
+| Internet Gateway | `igw-063de072297a750be` | Internet connectivity for the public subnet only |
+| Public route table | `rtb-05e8bf560cf99a7e9` | `10.0.0.0/16 -> local`, `0.0.0.0/0 -> IGW`; associated with the public subnet |
+| Private route table | `rtb-087b71c0feda1b592` | `10.0.0.0/16 -> local` only; associated with the private subnet |
 
 No NAT Gateway exists (about $0.045/h plus data charges, unnecessary here).
 

@@ -15,7 +15,7 @@ Automated: `sudo bash scripts/aws/bootstrap.sh`. It performs:
     sudo systemctl enable --now docker
     sudo usermod -aG docker ec2-user          # re-login for the group to apply
     sudo mkdir -p /usr/local/lib/docker/cli-plugins
-    sudo curl -fsSL https://github.com/docker/compose/releases/download/<version>/docker-compose-linux-x86_64 \
+    sudo curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
          -o /usr/local/lib/docker/cli-plugins/docker-compose
     sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
@@ -28,9 +28,9 @@ Automated: `sudo bash scripts/aws/bootstrap.sh`. It performs:
 
 | Component | Version recorded | 
 |---|---|
-| Docker Engine | `<>` |
-| Docker Compose | `<>` |
-| Git | `<>` |
+| Docker Engine | 25.0.14 |
+| Docker Compose | v2.29.7 |
+| Git | 2.50.1 |
 
 ## 4. Troubleshooting
 
@@ -44,3 +44,5 @@ Automated: `sudo bash scripts/aws/bootstrap.sh`. It performs:
 ## 5. Handover
 
 Server readiness communicated to Mohamed (Docker deployment): `<date / issue comment link>`.
+
+Note: the repository must be cloned on branch `dev/catherine` (or `main` after merge) to get `scripts/aws/bootstrap.sh`; a default clone of `main` does not contain it until the PR is merged.
