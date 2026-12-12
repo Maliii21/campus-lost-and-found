@@ -8,8 +8,8 @@ Related issues: #4, #10 | Requirements: R2, T6 | Owner: Catherine Adel
 
 | Protocol / Port | Source | Justification |
 |---|---|---|
-| TCP 5000 | `<0.0.0.0/0 or restricted CIDR>` | Flask app access during the approved demonstration window. Remove or narrow outside the window. |
-| TCP 22 | `<administrator IP>/32` | SSH administration only from authorized administrator address(es). Never 0.0.0.0/0. |
+| TCP 5000 | 0.0.0.0/0 | Flask app access during the approved demonstration window. Remove or narrow outside the window. |
+| TCP 22 | `<ADMIN_IP>/32` (single administrator address, sanitized) | SSH administration only from authorized administrator address(es). Never 0.0.0.0/0. |
 | TCP 5432 | **no rule** | PostgreSQL must never be reachable from outside. Flask reaches it over the internal Compose network. |
 
 ### Outbound
@@ -33,4 +33,7 @@ was not implemented. `<update if you change this>`
 
 ## 4. Validation results
 
-See `tests/network-security-results.md`.
+Infrastructure review (2026-12-12, `scripts/aws/03-verify-infra.sh`): no inbound rule covers TCP 5432; TCP 22 is restricted to a single /32 administrator address and is not open to 0.0.0.0/0; TCP 5000 is open to 0.0.0.0/0 for the demonstration window.
+Output: `evidence/milestone-c/networking/infra-verification.txt`.
+
+Connectivity tests (allowed path, blocked PostgreSQL port, blocked SSH from an unauthorized source) are recorded in `tests/network-security-results.md`.
