@@ -317,3 +317,5 @@ evidence/private/
 # Preserve directory placeholders
 !.gitkeep
 
+
+scripts/aws/.aws-state.env
