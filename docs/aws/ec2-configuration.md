@@ -16,6 +16,7 @@ Related issues: #4, #10 | Requirement: R1 | Owner: Catherine Adel
 | IAM instance profile | LabInstanceProfile (LabRole) |
 | Metadata service | IMDSv2 required (confirmed in `18-ec2-networking-details.png`) |
 | Key pair | `campus-lost-and-found-key` (private key kept outside the repository) |
+| SSH access | ed25519 key generated on the administrator machine and installed in `authorized_keys`; the key used at launch was replaced after launch (key rotation) |
 | Instance ID | `i-0783d990204780091` (`17-ec2-instance-summary.png`) |
 | Launch method | `scripts/aws/02-launch-ec2.sh` (AWS CLI, CloudShell) |
 
