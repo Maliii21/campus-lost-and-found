@@ -9,7 +9,7 @@ from flask import (
     url_for
 )
 
-from .db import insert_report
+from .db import insert_report, search_reports
 from .storage import upload_image, delete_image
 
 main = Blueprint("main", __name__)
@@ -212,3 +212,78 @@ def report():
 
 
     return render_template("report.html")
+
+@main.route("/search", methods=["GET"])
+def search():
+    """Retrieve and display matching item reports."""
+
+    # Receive optional search filters
+    item_name = request.args.get("item_name", "").strip()
+    report_type = request.args.get("report_type", "").strip()
+    location = request.args.get("location", "").strip()
+    category = request.args.get("category", "").strip()
+
+    filters = {
+        "item_name": item_name,
+        "report_type": report_type,
+        "location": location,
+        "category": category
+    }
+
+    # Validate search filters
+    errors = []
+
+    if len(item_name) > 100:
+        errors.append(
+            "Item name must not exceed 100 characters."
+        )
+
+    if report_type and report_type not in REPORT_TYPES:
+        errors.append("Please select a valid report type.")
+
+    if len(location) > 150:
+        errors.append(
+            "Location must not exceed 150 characters."
+        )
+
+    if category and category not in CATEGORIES:
+        errors.append("Please select a valid category.")
+
+    if errors:
+        for error in errors:
+            flash(error, "danger")
+
+        return render_template(
+            "search.html",
+            reports=[],
+            filters=filters,
+            search_failed=True
+        ), 400
+
+    # Retrieve matching reports
+    try:
+        reports = search_reports(**filters)
+
+    except Exception:
+        current_app.logger.exception(
+            "Failed to retrieve reports from PostgreSQL."
+        )
+
+        flash(
+            "Unable to retrieve reports. Please try again.",
+            "danger"
+        )
+
+        return render_template(
+            "search.html",
+            reports=[],
+            filters=filters,
+            search_failed=True
+        ), 500
+
+    return render_template(
+        "search.html",
+        reports=reports,
+        filters=filters,
+        search_failed=False
+    )

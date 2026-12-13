@@ -52,11 +52,27 @@ If a required storage operation fails, the application displays an error instead
 ### 5.2. Search Workflow
 
 1. The user opens the search page.
-2. The user enters search criteria or selects available filters.
-3. The application queries PostgreSQL for matching reports.
-4. The application provides authorized access to associated images stored in Amazon S3, when available.
-5. The application displays matching reports.
-6. If no matching reports exist, the application displays an appropriate message.
+2. The user enters optional search criteria or selects available filters.
+3. The application validates the supplied search parameters.
+4. If validation fails, the application displays an appropriate error message.
+5. The application queries PostgreSQL using parameterized statements.
+6. The application displays matching reports, ordered from newest to oldest.
+7. If no matching reports exist, the application displays an appropriate message.
+8. If a database operation fails, the application displays a user-friendly error message.
+
+The search workflow supports:
+
+- Case-insensitive partial matching by item name.
+- Filtering by report type (Lost or Found).
+- Case-insensitive partial matching by location.
+- Filtering by category.
+- Combining multiple active filters using AND conditions.
+- Retrieving all reports when no filters are supplied.
+- Clearing active search filters.
+
+The current implementation displays image placeholders for reports with and without associated image keys.
+
+Authorized retrieval of associated images from Amazon S3 remains pending integration.
 
 ## 6. Application Pages and Routes
 
@@ -197,8 +213,8 @@ The storage interface remains subject to coordination with the team member respo
 | FR-02 — Report a found item | Implemented and locally tested without image upload. |
 | FR-03 — Upload an image | Optional image input, extension and size validation, and temporary local image storage implemented and tested. Amazon S3 integration pending. |
 | FR-04 — Persistent storage | PostgreSQL report storage and temporary local image storage implemented and locally tested. Amazon S3 and EBS integration pending. |
-| FR-05 — Search and filter reports | Pending search workflow integration. |
-| FR-06 — Retrieve and display reports | Pending search workflow and authorized image access integration. |
+| FR-05 — Search and filter reports | Implemented and locally tested, including individual filters, combined filters, case-insensitive matching, and empty results. |
+| FR-06 — Retrieve and display reports | Report retrieval and display implemented and locally tested. Image placeholders implemented. Authorized image retrieval from Amazon S3 remains pending. |
 
 ### 8.2. Local Testing Results
 
@@ -217,25 +233,36 @@ Local testing successfully verified:
 - Rejection of unsupported image extensions without creating files or database records.
 - Image storage failure handling without inserting incomplete reports.
 - Temporary image cleanup following a simulated database connection failure.
+- Retrieval and display of existing PostgreSQL reports.
+- Case-insensitive item name search.
+- Filtering by report type, location, and category.
+- Combined search filters.
+- Empty search results and clearing active filters.
+- Search input validation.
+- Search database failure handling and recovery.
+- Responsive search form and report cards.
+- Image placeholders for reports with and without associated image keys.
 
 Detailed test results and supporting evidence are available in:
 
 - [Application Local Testing Results](../../tests/application-testing-results.md)
 - [Application Testing Evidence](../../evidence/milestone-b/application-testing/)
+- [Search Testing Evidence](../../evidence/milestone-b/search-testing/)
 
 ### 8.3. Pending Integration
 
-The reporting workflow with and without optional images is functional in the tested local environment using PostgreSQL and temporary local image storage.
+Both core application workflows, reporting and searching for lost and found items, are functional in the tested local environment using PostgreSQL and temporary local image storage.
 
 Further integration is required for:
 
 - Amazon S3 image storage.
-- Search and report retrieval.
-- Authorized image access.
+- Authorized image retrieval and display.
 - Docker Compose deployment and integration testing.
-- AWS infrastructure and Amazon EBS persistence.
+- AWS infrastructure integration and Amazon EBS persistence.
 
 The temporary local image storage implementation is not a replacement for Amazon S3.
+
+The current search interface displays image placeholders instead of retrieving stored images.
 
 The temporary PostgreSQL container used during local testing does not replace the final Docker Compose deployment or demonstrate Amazon EBS persistence.
 
