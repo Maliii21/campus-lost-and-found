@@ -43,6 +43,6 @@ Automated: `sudo bash scripts/aws/bootstrap.sh`. It performs:
 
 ## 5. Handover
 
-Server readiness communicated to Mohamed (Docker deployment): `<date / issue comment link>`.
+Server readiness communicated to Mohamed (Docker deployment): 2026-12-13, https://github.com/Maliii21/campus-lost-and-found/issues/4#issuecomment-7662868982
 
 Note: the repository must be cloned on branch `dev/catherine` (or `main` after merge) to get `scripts/aws/bootstrap.sh`; a default clone of `main` does not contain it until the PR is merged.
