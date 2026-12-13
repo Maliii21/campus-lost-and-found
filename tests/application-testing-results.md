@@ -4,9 +4,9 @@
 
 - **Project:** Campus Lost-and-Found
 - **Milestone:** B — Technical Checkpoint
-- **Related Issue:** #3 — Application Design & Reporting Workflow
+- **Related Issues:** #3 — Application Design & Reporting Workflow; #8 — Search, Retrieval & Testing
 - **Tested by:** Maryam
-- **Testing date:** 12 December 2026
+- **Testing dates:** 12–13 December 2026
 - **Environment:** Local development
 - **Test data:** Synthetic data only
 
@@ -149,6 +149,109 @@ The successful image submission was verified through filesystem and database ins
 
 These tests verify the temporary local storage implementation only and do not demonstrate Amazon S3 integration.
 
+### 6.2. Search and Retrieval Testing
+
+The search and retrieval workflow was implemented and tested on 13 December 2026 using the existing local Flask application and PostgreSQL test container.
+
+The implementation supports optional filters for item name, report type, location, and category. Item name and location searches use case-insensitive partial matching. Multiple active filters are combined using AND conditions.
+
+Database queries use parameterized statements.
+
+#### Test Data
+
+The existing five synthetic reports were used for search testing.
+
+| ID | Item Name | Report Type | Category | Location |
+|---|---|---|---|---|
+| 1 | Black Backpack | Lost | Bags | Engineering Building |
+| 2 | Wireless Mouse | Found | Electronics | University Library |
+| 3 | Blue Notebook | Lost | Books & Stationery | University Library |
+| 4 | Test Blue Backpack | Lost | Bags | Engineering Building |
+| 5 | Test Green Notebook | Found | Books & Stationery | University Library |
+
+#### Database Search Function Testing
+
+The `search_reports()` function in `app/db.py` was tested directly using Python and the existing PostgreSQL test container before integrating the Flask search route.
+
+| Test ID | Test Input | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| SEARCH-01 | No filters | Five reports | Five reports returned in descending ID order | PASS |
+| SEARCH-02 | Item name: Backpack | Two reports | IDs 4 and 1 returned | PASS |
+| SEARCH-03 | Item name: bAcKpAcK | Two reports | IDs 4 and 1 returned | PASS |
+| SEARCH-04 | Report type: Found | Two reports | IDs 5 and 2 returned | PASS |
+| SEARCH-05 | Location: Library | Three reports | IDs 5, 3, and 2 returned | PASS |
+| SEARCH-06 | Category: Electronics | One report | ID 2 returned | PASS |
+| SEARCH-07 | Combined name, type, location, and category filters | One report | ID 5 returned | PASS |
+| SEARCH-08 | Item name: Nonexistent Test Item | No matching reports | Empty list returned | PASS |
+| SEARCH-09 | SQL injection test input: `' OR 1=1 --` | No unintended results | Empty list returned; total report count remained five | PASS |
+
+All nine database search function tests passed based on the observed Python terminal output.
+
+The SQL injection test verified that the tested input was treated as search data rather than executable SQL. This individual test does not constitute comprehensive application security testing.
+
+#### Functional Search Testing
+
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| SRCH-01 | Open the search page without filters | HTTP 200; all five reports displayed | HTTP 200; five reports displayed | PASS |
+| SRCH-02 | Search by item name: Backpack | Two matching reports | Test Blue Backpack and Black Backpack displayed | PASS |
+| SRCH-03 | Search by item name: bAcKpAcK | Same two matching reports regardless of letter case | Both backpack reports displayed | PASS |
+| SRCH-04 | Filter by Found | Two Found reports | Test Green Notebook and Wireless Mouse displayed | PASS |
+| SRCH-05 | Filter by Lost | Three Lost reports | Three Lost reports displayed | PASS |
+| SRCH-06 | Filter by location: Library | Three matching reports | Three University Library reports displayed | PASS |
+| SRCH-07 | Filter by category: Electronics | One matching report | Wireless Mouse displayed | PASS |
+| SRCH-08 | Combine Notebook, Found, Library, and Books & Stationery | One matching report | Test Green Notebook displayed | PASS |
+| SRCH-09 | Search by item name: T-shirt | No matching reports; informative message | Zero reports and an appropriate message displayed | PASS |
+| SRCH-10 | Clear active search filters | All five reports displayed again | Five reports displayed | PASS |
+| SRCH-11 | Verify report details | Matching report information displayed | Item names, descriptions, types, categories, locations, and timestamps displayed | PASS |
+| SRCH-12 | Verify image placeholders | Appropriate placeholders for reports with and without image keys | Image unavailable and No image provided displayed | PASS |
+| SRCH-13 | Verify result ordering | Most recent reports displayed first | Reports displayed in descending creation order | PASS |
+
+#### Search Input Validation
+
+Invalid search parameters were submitted directly through the search URL and curl to verify server-side validation.
+
+| Test ID | Test Input | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| SVAL-01 | Invalid report type | HTTP 400; validation message | HTTP 400; appropriate message displayed | PASS |
+| SVAL-02 | Invalid category | HTTP 400; validation message | HTTP 400; appropriate message displayed | PASS |
+| SVAL-03 | Item name containing 101 characters | HTTP 400 | HTTP 400 | PASS |
+| SVAL-04 | Location containing 151 characters | HTTP 400 | HTTP 400 | PASS |
+
+All four invalid search requests returned the expected HTTP status codes.
+
+#### Search Database Failure and Recovery
+
+The isolated PostgreSQL test container was temporarily stopped to simulate a database connection failure.
+
+| Test ID | Verification | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| SDB-01 | Access search while PostgreSQL is stopped | HTTP 500; user-friendly error | HTTP 500; Unable to retrieve reports. Please try again. | PASS |
+| SDB-02 | Verify application logs | Database connection error recorded | psycopg2.OperationalError and connection refused logged | PASS |
+| SDB-03 | Restart PostgreSQL | Database accepts connections | pg_isready confirmed accepting connections | PASS |
+| SDB-04 | Reload search after database recovery | HTTP 200; existing reports retrieved | HTTP 200; five reports displayed | PASS |
+
+The application distinguished database failures from successful searches with no matching results.
+
+Database recovery was verified by restarting the same test container. Container recreation and EBS persistence were not tested.
+
+#### Responsive Interface Testing
+
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| SUI-01 | View search form at 390 x 844 viewport | Search fields remain accessible and usable | Fields displayed in a single-column layout | PASS |
+| SUI-02 | View search results at 390 x 844 viewport | Report cards remain readable | Two matching backpack reports displayed in a single-column layout | PASS |
+
+Responsive testing was performed using Chrome DevTools device emulation.
+
+#### Search Testing Summary
+
+All nine direct database search tests and 23 additional search, validation, database failure and recovery, and responsive interface checks passed in the tested local environment.
+
+A total of 32 verification checks are documented. Some checks verify different aspects of the same test scenario.
+
+Authorized image retrieval remains pending Amazon S3 integration. The current search interface displays image placeholders instead of retrieving stored images.
+
 ## 7. Testing Evidence
 
 Evidence directory: `evidence/milestone-b/application-testing/`
@@ -166,11 +269,40 @@ Evidence directory: `evidence/milestone-b/application-testing/`
 | [09-local-image-file-verification.png](../evidence/milestone-b/application-testing/09-local-image-file-verification.png) | Locally stored image filename and file size |
 | [10-local-image-database-verification.png](../evidence/milestone-b/application-testing/10-local-image-database-verification.png) | PostgreSQL report and matching local image key |
 
+### 7.1. Search Testing Evidence
+
+Evidence directory: `evidence/milestone-b/search-testing/`
+
+| Evidence File | Description |
+|---|---|
+| [01-search-page.png](../evidence/milestone-b/search-testing/01-search-page.png) | Search page and available filters |
+| [02-all-reports.png](../evidence/milestone-b/search-testing/02-all-reports.png) | All five reports displayed |
+| [03-search-by-name.png](../evidence/milestone-b/search-testing/03-search-by-name.png) | Item name search |
+| [04-case-insensitive-search.png](../evidence/milestone-b/search-testing/04-case-insensitive-search.png) | Case-insensitive item name search |
+| [05-filter-found.png](../evidence/milestone-b/search-testing/05-filter-found.png) | Found report filter |
+| [06-filter-lost.png](../evidence/milestone-b/search-testing/06-filter-lost.png) | Lost report filter |
+| [07-filter-location.png](../evidence/milestone-b/search-testing/07-filter-location.png) | Location filter |
+| [08-filter-category.png](../evidence/milestone-b/search-testing/08-filter-category.png) | Category filter |
+| [09-combined-filters.png](../evidence/milestone-b/search-testing/09-combined-filters.png) | Combined search filters |
+| [10-empty-results.png](../evidence/milestone-b/search-testing/10-empty-results.png) | Empty search results |
+| [11-clear-filters.png](../evidence/milestone-b/search-testing/11-clear-filters.png) | Clearing active search filters |
+| [12-invalid-report-type.png](../evidence/milestone-b/search-testing/12-invalid-report-type.png) | Invalid report type validation |
+| [13-invalid-category.png](../evidence/milestone-b/search-testing/13-invalid-category.png) | Invalid category validation |
+| [14-database-failure.png](../evidence/milestone-b/search-testing/14-database-failure.png) | Search database failure handling |
+| [15-database-recovery.png](../evidence/milestone-b/search-testing/15-database-recovery.png) | Search recovery after database restart |
+| [16-mobile-search-form.png](../evidence/milestone-b/search-testing/16-mobile-search-form.png) | Responsive search form |
+| [17-mobile-search-results.png](../evidence/milestone-b/search-testing/17-mobile-search-results.png) | Responsive search results |
+
+HTTP status codes and database connection errors were additionally verified through curl responses and Flask application logs.
+
 ## 8. Observations and Limitations
 
 - A missing database password environment variable initially prevented the Python connection test. The configuration was corrected and the connection test passed.
 - The browser requested `/favicon.ico` and received HTTP 404. The application logo loaded successfully.
-- The search endpoint was not implemented in the tested application version.
+- The search endpoint was implemented and locally tested on 13 December 2026.
+- Search results currently display image placeholders. Authorized image retrieval remains pending Amazon S3 integration.
+- Search responsiveness was verified using Chrome DevTools at a 390 x 844 viewport rather than a physical mobile device.
+- Search recovery was verified after restarting the same PostgreSQL container, not after container recreation.
 - Actual image upload and retrieval through Amazon S3 remain pending integration.
 - Image validation checks file extensions and sizes but does not verify the actual image content.
 - Docker Compose integration and container recreation persistence were outside this test scope.
@@ -190,8 +322,12 @@ Local testing successfully verified the reporting interface, server-side validat
 
 Six additional tests successfully verified temporary local image storage, database image key consistency, report submission without images, unsupported file rejection, image storage failure handling, and image cleanup following a simulated database connection failure.
 
-The implemented reporting workflow with and without optional images is functional in the tested local environment.
+Search and retrieval testing successfully verified report retrieval, item name search, case-insensitive matching, report type filtering, location filtering, category filtering, combined filters, empty results, input validation, database failure handling, database recovery, and responsive presentation.
 
-The temporary local storage implementation does not replace Amazon S3, and the isolated PostgreSQL container does not replace the final Docker Compose deployment.
+Both core application workflows, reporting and searching for lost and found items, are functional in the tested local environment.
+
+The temporary local storage implementation does not replace Amazon S3. Authorized image retrieval remains pending integration.
+
+The isolated PostgreSQL container does not replace the final Docker Compose deployment or demonstrate Amazon EBS persistence.
 
 Further integration testing is required after the remaining application and cloud infrastructure components are completed.
