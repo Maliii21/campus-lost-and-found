@@ -257,12 +257,8 @@ Further integration is required for:
 
 - Amazon S3 image storage.
 - Authorized image retrieval and display.
-- Docker Compose runtime and integration testing.
+- Docker Compose deployment and integration testing.
 - AWS infrastructure integration and Amazon EBS persistence.
-
-The repository now includes a Dockerfile and Compose
-configuration. Their multi-container build and runtime
-behavior have not yet been verified.
 
 The temporary local image storage implementation is not a replacement for Amazon S3.
 

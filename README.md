@@ -161,9 +161,8 @@ campus-lost-and-found/
 └── README.md
 ```
 
-Docker Compose builds the Flask application image and runs it
-alongside PostgreSQL. Database and uploaded-image data are stored
-in Docker-managed persistent volumes.
+The Dockerfile, compose.yaml, and requirements.txt files
+are planned deployment components pending Docker integration.
 
 Local environment files, virtual environments, database data,
 and uploaded test images are not part of the tracked
@@ -341,69 +340,12 @@ unless an intentional and authorized cleanup is required.
 
 ### Docker Compose Deployment
 
-Docker Compose runs the Flask application and PostgreSQL as
-separate services. The PostgreSQL port is not published to the
-host, and its data and uploaded images are stored in persistent
-Docker volumes.
+The final Docker Compose configuration remains pending
+integration under Issue #6.
 
-These commands are intended for Windows PowerShell from the
-repository root.
-
-#### 1. Configure secrets
-
-```powershell
-Copy-Item .env.example .env
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Set `SECRET_KEY` and `POSTGRES_PASSWORD` in `.env` to
-independently generated values. Keep `.env` private; it is
-excluded from version control.
-
-#### 2. Validate and start the services
-
-```powershell
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
-```
-
-Compose waits for PostgreSQL's health check before starting the
-application. The Flask service has its own HTTP health check.
-Open `http://localhost:5000/` (or the port configured by
-`APP_PORT`) to use the application.
-
-#### 3. Inspect and stop
-
-```powershell
-docker compose logs --tail=100 app db
-docker compose down
-```
-
-`docker compose down` stops and removes the containers but keeps
-database records and uploaded files in named volumes. Do not use
-`docker compose down --volumes` unless you intentionally want to
-delete that persistent data.
-
-The database volume survives container recreation. The current
-configuration uses Docker-managed volumes; configuring the
-database volume on an Amazon EBS mount remains part of AWS
-deployment and verification.
-
-The Docker image has been built and the local Compose services have
-been started and verified healthy. The optimized image's home and
-database-backed search routes returned HTTP 200. A synthetic report
-was submitted and remained searchable after PostgreSQL container
-recreation in an isolated test stack. The app service was also stopped
-and restarted; it returned healthy and its home and search routes
-returned HTTP 200. EBS-backed persistence and AWS deployment remain to
-be verified.
-
-See [Docker Compose Troubleshooting](docs/operations/docker-troubleshooting.md)
-and [Docker Image Optimization](docs/research/docker-optimization.md)
-for local run instructions and measured image-size results. See
-[Local Docker Compose Setup](docs/operations/local-setup.md) for a
-reproducible local setup.
+Build, startup, networking, health verification, and
+container recreation instructions will be documented
+after the configuration has been implemented and tested.
 
 ### AWS Deployment
 
@@ -444,8 +386,7 @@ technical requirements R1–R8.
 - Both core application workflows were verified locally.
 - Temporary local image storage was verified.
 - Initial AWS infrastructure configuration was verified.
-- Local Docker Compose startup, optimized-image smoke tests, local-volume persistence after container recreation, and app stop/start recovery passed.
-- EBS-backed persistence and AWS deployment verification remain pending.
+- Final Docker Compose and cloud verification remain pending.
 
 The local verification results do not constitute successful
 completion of all mandatory T1–T8 tests.
@@ -463,7 +404,6 @@ completion of all mandatory T1–T8 tests.
 - [Search Testing](evidence/milestone-b/search-testing/)
 - [Networking Evidence](evidence/milestone-b/networking/)
 - [Milestone C Networking Evidence](evidence/milestone-c/networking/)
-- [Docker Service Recovery Evidence](evidence/milestone-c/docker-recovery/service-restart-recovery-2026-12-17.log)
 
 ### Individual Contributions
 
@@ -534,7 +474,7 @@ Current milestone: Milestone B — Technical Checkpoint.
 
 ### Pending Integration and Verification
 
-- Dockerfile and Docker Compose configuration.
+- Dockerfile and Docker Compose integration.
 - Local multi-container application testing.
 - Internal container networking verification.
 - Database persistence after container recreation.
