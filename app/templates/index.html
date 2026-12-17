@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Home | Campus Lost-and-Found
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<section class="text-center mb-5">
+    <h1 class="display-5 fw-bold">
+        Campus Lost-and-Found
+    </h1>
+
+    <p class="lead text-muted">
+        Lost something or found an item on campus?
+    </p>
+
+    <p class="text-muted">
+        Report an item or search existing reports.
+    </p>
+</section>
+
+<!-- Main Workflows -->
+<section class="row g-4 justify-content-center">
+
+    <!-- Reporting Workflow -->
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm text-center">
+            <div class="card-body p-4 d-flex flex-column">
+
+                <h2 class="h4">Report an Item</h2>
+
+                <p class="text-muted">
+                    Submit a report for a lost or found item
+                    on campus.
+                </p>
+
+                <a href="/report"
+                   class="btn btn-primary mt-auto">
+                    Report Item
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Workflow -->
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm text-center">
+            <div class="card-body p-4 d-flex flex-column">
+
+                <h2 class="h4">Search Items</h2>
+
+                <p class="text-muted">
+                    Browse and search existing lost
+                    and found reports.
+                </p>
+
+                <a href="/search"
+                   class="btn btn-outline-primary mt-auto">
+                    Search Items
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

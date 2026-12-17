@@ -43,10 +43,12 @@ Users can submit a report containing:
 - Category
 - Location
 - Report type (Lost or Found)
-- Item image
+- Optional item image
 
-Report metadata will be stored in PostgreSQL, while
-uploaded images will be stored in Amazon S3.
+Report metadata is stored in PostgreSQL.
+
+The current implementation supports temporary local image
+storage. Amazon S3 integration remains pending.
 
 ### 2. Search and Retrieve Items
 
@@ -55,9 +57,19 @@ Users can search and filter existing reports by:
 - Item name
 - Report type
 - Location
+- Category
 
-The application will retrieve report metadata from
-PostgreSQL and provide controlled access to stored images.
+Item name and location searches support case-insensitive
+partial matching. Multiple active filters can be combined.
+
+The application retrieves report metadata from PostgreSQL
+using parameterized queries.
+
+The search interface currently displays image placeholders.
+Authorized image retrieval through Amazon S3 remains pending.
+
+Both core workflows have been implemented and verified
+in the local development environment.
 
 ## Technology Stack
 
@@ -104,14 +116,30 @@ Architecture diagrams will be maintained in:
 
 ## Repository Structure
 
+The current implementation includes the following main files
+and directories:
+
 ```text
 campus-lost-and-found/
 ├── app/
+│   ├── __init__.py
+│   ├── db.py
+│   ├── routes.py
+│   ├── storage.py
 │   ├── templates/
 │   └── static/
+├── Dockerfile
+├── compose.yaml
+├── requirements.txt
 ├── database/
+│   └── init.sql
 ├── scripts/
+│   └── aws/
 ├── tests/
+│   ├── application-testing-results.md
+│   ├── network-security-results.md
+│   ├── test-plan.md
+│   └── milestone-b-results.md
 ├── docs/
 │   ├── proposal/
 │   ├── architecture/
@@ -120,23 +148,26 @@ campus-lost-and-found/
 │   ├── operations/
 │   ├── cost/
 │   ├── report/
-│   └── demo/
+│   ├── demo/
+│   └── contribution-log.md
 ├── evidence/
 │   ├── milestone-a/
 │   ├── milestone-b/
 │   └── milestone-c/
 ├── .github/
-├── Dockerfile
-├── compose.yaml
-├── requirements.txt
 ├── .dockerignore
 ├── .gitignore
 ├── .env.example
 └── README.md
 ```
 
-This structure represents the planned repository layout.
-Implementation files will be added during development.
+Docker Compose builds the Flask application image and runs it
+alongside PostgreSQL. Database and uploaded-image data are stored
+in Docker-managed persistent volumes.
+
+Local environment files, virtual environments, database data,
+and uploaded test images are not part of the tracked
+repository structure.
 
 ## Technical Requirements
 
@@ -175,28 +206,213 @@ Milestones, Labels, and GitHub Projects.
 
 ## Getting Started
 
-### Planned Prerequisites
+### Prerequisites
+
+For the current local development environment:
 
 - Git
+- Python 3.13.1 (tested version)
 - Docker Engine or Docker Desktop
+- PowerShell
+
+For the planned cloud deployment:
+
 - Docker Compose
 - AWS CLI
 - Authorized AWS Academy Learner Lab access
 
 ### Local Development
 
-Local setup and execution instructions will be added
-after the initial application implementation.
+The current local setup runs Flask in a Python virtual
+environment and PostgreSQL in an isolated Docker container.
+
+These instructions are intended for Windows PowerShell
+and should be executed from the repository root.
+
+#### 1. Clone the repository
+
+```powershell
+git clone https://github.com/Maliii21/campus-lost-and-found.git
+cd campus-lost-and-found
+```
+
+Use the branch containing the required implementation.
+
+#### 2. Prepare the Python environment
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install Flask==3.1.3 psycopg2-binary==2.9.13
+```
+
+These are the dependency versions used during local testing.
+
+#### 3. Configure environment variables
+
+```powershell
+$env:POSTGRES_DB = "lostfound"
+$env:POSTGRES_USER = "app_user"
+$env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString("N")
+$env:DB_HOST = "127.0.0.1"
+$env:DB_PORT = "5433"
+$env:SECRET_KEY = [guid]::NewGuid().ToString("N")
+$env:MAX_UPLOAD_SIZE_MB = "5"
+$env:ALLOWED_IMAGE_EXTENSIONS = "jpg,jpeg,png,webp"
+$env:LOCAL_UPLOAD_PATH = Join-Path (Get-Location).Path "local-data\uploads"
+```
+
+The `.env.example` file documents the project configuration
+variables.
+
+The current standalone Flask setup reads environment variables
+from the running process. Creating a `.env` file alone is not
+sufficient to configure this setup.
+
+Never commit actual credentials or secret values.
+
+#### 4. Start PostgreSQL
+
+For a fresh local test environment:
+
+```powershell
+$initSql = (Resolve-Path database/init.sql).Path
+
+docker run -d `
+  --name lostfound-test-db `
+  -e POSTGRES_DB `
+  -e POSTGRES_USER `
+  -e POSTGRES_PASSWORD `
+  -p 127.0.0.1:5433:5432 `
+  --mount "type=bind,source=$initSql,target=/docker-entrypoint-initdb.d/init.sql,readonly" `
+  postgres:16
+```
+
+Verify database readiness:
+
+```powershell
+docker exec lostfound-test-db pg_isready -U app_user -d lostfound
+```
+
+If the test container already exists, reuse it instead
+of creating another container with the same name.
+
+```powershell
+docker start lostfound-test-db
+$env:POSTGRES_PASSWORD = docker exec lostfound-test-db printenv POSTGRES_PASSWORD
+```
+
+The database is initialized using `database/init.sql`.
+
+The temporary host port is bound to localhost for local
+development only. The final Compose deployment must keep
+PostgreSQL on the internal container network without
+publishing its port to the host.
+
+#### 5. Start the Flask application
+
+```powershell
+python -m flask --app app:create_app run --host 127.0.0.1 --port 5000
+```
+
+Open the following application pages:
+
+- Home: http://127.0.0.1:5000/
+- Report an item: http://127.0.0.1:5000/report
+- Search items: http://127.0.0.1:5000/search
+
+Use synthetic data when submitting and searching for reports.
+
+The Flask development server is intended for local testing
+and is not the final cloud deployment configuration.
+
+#### 6. Stop the local environment
+
+Stop Flask using Ctrl+C.
+
+Stop the PostgreSQL test container:
+
+```powershell
+docker stop lostfound-test-db
+```
+
+Do not remove the database container or its stored data
+unless an intentional and authorized cleanup is required.
+
+### Docker Compose Deployment
+
+Docker Compose runs the Flask application and PostgreSQL as
+separate services. The PostgreSQL port is not published to the
+host, and its data and uploaded images are stored in persistent
+Docker volumes.
+
+These commands are intended for Windows PowerShell from the
+repository root.
+
+#### 1. Configure secrets
+
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Set `SECRET_KEY` and `POSTGRES_PASSWORD` in `.env` to
+independently generated values. Keep `.env` private; it is
+excluded from version control.
+
+#### 2. Validate and start the services
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+```
+
+Compose waits for PostgreSQL's health check before starting the
+application. The Flask service has its own HTTP health check.
+Open `http://localhost:5000/` (or the port configured by
+`APP_PORT`) to use the application.
+
+#### 3. Inspect and stop
+
+```powershell
+docker compose logs --tail=100 app db
+docker compose down
+```
+
+`docker compose down` stops and removes the containers but keeps
+database records and uploaded files in named volumes. Do not use
+`docker compose down --volumes` unless you intentionally want to
+delete that persistent data.
+
+The database volume survives container recreation. The current
+configuration uses Docker-managed volumes; configuring the
+database volume on an Amazon EBS mount remains part of AWS
+deployment and verification.
+
+Docker Compose configuration validation passes. The full image
+build, startup, workflow, and persistence checks still need to
+be run because Docker Engine is not currently available on this
+machine.
 
 ### AWS Deployment
 
-AWS deployment instructions will be added after the
-infrastructure and container configuration are completed.
+Initial EC2 and VPC infrastructure configuration and
+verification have been completed and documented.
+
+Available documentation:
+
+- [AWS Configuration](docs/aws/)
+- [AWS Automation Scripts](scripts/aws/)
+- [EC2 Restart Procedure](docs/operations/ec2-restart.md)
+- [Networking Evidence](evidence/milestone-b/networking/)
+
+Complete application deployment, EBS integration, protected
+S3 access, and final cloud verification remain pending.
 
 ## Testing and Verification
 
-The project will include mandatory verification tests
-covering:
+The project includes the following mandatory verification tests:
 
 - T1 — Application reachability
 - T2 — Container cooperation
@@ -207,8 +423,42 @@ covering:
 - T7 — Automation
 - T8 — Operational failure and recovery
 
-Test plans, actual results, and supporting evidence
-will be maintained in the tests and evidence directories.
+The mandatory test plan has been prepared and mapped to
+technical requirements R1–R8.
+
+### Current Testing Results
+
+- 67 documented local application verification checks passed.
+- 26 search testing scenarios were documented through
+  32 verification checks.
+- Both core application workflows were verified locally.
+- Temporary local image storage was verified.
+- Initial AWS infrastructure configuration was verified.
+- Docker Compose runtime and cloud verification remain pending.
+
+The local verification results do not constitute successful
+completion of all mandatory T1–T8 tests.
+
+### Testing Documentation
+
+- [Mandatory Test Plan](tests/test-plan.md)
+- [Application Local Testing Results](tests/application-testing-results.md)
+- [Milestone B Testing Results](tests/milestone-b-results.md)
+- [Network Security Test Results](tests/network-security-results.md)
+
+### Supporting Evidence
+
+- [Application Testing](evidence/milestone-b/application-testing/)
+- [Search Testing](evidence/milestone-b/search-testing/)
+- [Networking Evidence](evidence/milestone-b/networking/)
+- [Milestone C Networking Evidence](evidence/milestone-c/networking/)
+
+### Individual Contributions
+
+Individual technical contributions, related issues,
+commits, and supporting evidence are recorded in:
+
+- [Contribution Log](docs/contribution-log.md)
 
 ## Engineering Research
 
@@ -252,10 +502,43 @@ All team members should:
 
 ## Project Status
 
-The project is currently in its initial development stage.
+Current milestone: Milestone B — Technical Checkpoint.
 
-Implementation, deployment, testing, and documentation
-will be updated throughout the project milestones.
+### Completed and Verified
+
+- Initial application architecture and database design.
+- Local Flask reporting workflow.
+- PostgreSQL schema and local database integration.
+- Temporary local image storage.
+- Search and retrieval workflow.
+- Local application testing and evidence collection.
+- Initial EC2 and VPC infrastructure configuration.
+- Infrastructure configuration verification.
+- Mandatory T1–T8 test plan.
+- Initial Milestone B testing results.
+
+### Pending Integration and Verification
+
+- Dockerfile and Docker Compose configuration.
+- Local multi-container application testing.
+- Internal container networking verification.
+- Database persistence after container recreation.
+- Amazon EBS integration and recovery testing.
+- Amazon S3 integration and authorized image retrieval.
+- Complete AWS application deployment.
+- Network connectivity and IAM operation testing.
+- Complete CLI and automation verification.
+- Final mandatory T1–T8 test execution.
+- Engineering experiments and final cost evaluation.
+
+The current local development environment is not the final
+cloud deployment.
+
+Milestone B remains incomplete until the remaining technical
+checkpoint requirements have been demonstrated and documented.
+
+All cloud activities remain subject to AWS Academy Learner Lab
+restrictions and project requirements.
 
 ## Academic Notice
 

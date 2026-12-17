@@ -1,0 +1,87 @@
+
+/* Campus Lost-and-Found */
+/* Custom application styling */
+
+/* Color Variables */
+:root {
+    --primary-color: #C8102E;
+    --primary-hover: #A50D26;
+    --dark-color: #212529;
+    --background-color: #F5F6F8;
+    --white-color: #FFFFFF;
+}
+
+/* General Page Styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--dark-color);
+}
+
+/* Navigation Bar */
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    white-space: normal;
+}
+
+.navbar-brand img {
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+    color: var(--dark-color);
+}
+
+.navbar .nav-link:hover {
+    color: var(--primary-color);
+}
+
+/* Primary Buttons */
+.btn-primary {
+    --bs-btn-bg: var(--primary-color);
+    --bs-btn-border-color: var(--primary-color);
+    --bs-btn-hover-bg: var(--primary-hover);
+    --bs-btn-hover-border-color: var(--primary-hover);
+    --bs-btn-active-bg: var(--primary-hover);
+    --bs-btn-active-border-color: var(--primary-hover);
+    --bs-btn-focus-shadow-rgb: 200, 16, 46;
+}
+
+/* Outline Buttons */
+.btn-outline-primary {
+    --bs-btn-color: var(--primary-color);
+    --bs-btn-border-color: var(--primary-color);
+    --bs-btn-hover-color: var(--white-color);
+    --bs-btn-hover-bg: var(--primary-color);
+    --bs-btn-hover-border-color: var(--primary-color);
+    --bs-btn-active-color: var(--white-color);
+    --bs-btn-active-bg: var(--primary-hover);
+    --bs-btn-active-border-color: var(--primary-hover);
+    --bs-btn-focus-shadow-rgb: 200, 16, 46;
+}
+
+/* Cards */
+.card {
+    border: 1px solid #E0E0E0;
+    border-radius: 12px;
+}
+
+/* Form Labels */
+.form-label {
+    font-weight: 600;
+}
+
+/* Form Focus */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(200, 16, 46, 0.15);
+}
+
+/* Footer */
+footer {
+    font-size: 0.9rem;
+}
