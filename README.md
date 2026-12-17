@@ -128,6 +128,9 @@ campus-lost-and-found/
 │   ├── storage.py
 │   ├── templates/
 │   └── static/
+├── Dockerfile
+├── compose.yaml
+├── requirements.txt
 ├── database/
 │   └── init.sql
 ├── scripts/
@@ -416,6 +419,9 @@ trade-offs, and experimental measurements will be
 documented in:
 
 [Research Documentation](docs/research/)
+
+The local image-size comparison and non-root verification are recorded in
+[Docker Image Optimization](docs/research/docker-optimization.md).
 
 ## Cost Management
 

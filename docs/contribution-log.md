@@ -120,7 +120,7 @@ using verified contribution records.
 | Maryam Elhabal | Pending | Pending | Pending | Pending |
 | Catherine Adel | Pending | Pending | Pending | Pending |
 | Omar Ali | Pending | Pending | Pending | Pending |
-| Mohamed Ibrahim | Pending | Pending | Pending | Pending |
+| Mohamed Ibrahim | Flask/PostgreSQL Docker Compose implementation; slim, non-root application image | Reproducible local setup, troubleshooting, image-size comparison | Local Compose workflow, persistence, and app stop/start recovery verified; AWS deployment and independent teammate reproduction pending | Issues #6 and #12; commits [39f8a3f](https://github.com/Maliii21/campus-lost-and-found/commit/39f8a3f), [fe1bf23](https://github.com/Maliii21/campus-lost-and-found/commit/fe1bf23); [Local Setup](operations/local-setup.md), [Testing Results](../tests/milestone-b-results.md), [Optimization](research/docker-optimization.md) |
 | Andrew Gamal | Pending | Pending | Pending | Pending |
 | Mahmoud Ahmed | Pending | Pending | Pending | Pending |
 

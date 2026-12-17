@@ -5,13 +5,13 @@
 - **Project:** Campus Lost-and-Found
 - **Course:** CSE363 — Cloud Computing
 - **Milestone:** B — Technical Checkpoint
-- **Related Issues:** #3, #4, #8
+- **Related Issues:** #3, #4, #6, #8, #12
 - **Prepared by:** Maryam Elhabal
 - **Preparation date:** 14 December 2026
 - **Application testing dates:** 12–13 December 2026
 - **Infrastructure verification date:** 12 December 2026
 - **Test data:** Synthetic data only
-- **Document status:** Initial results — integration testing pending
+- **Document status:** Updated results — AWS integration and independent reproduction pending
 
 This document consolidates the available application testing
 results and AWS infrastructure verification evidence for
@@ -263,16 +263,17 @@ The mandatory project test plan is maintained in:
 | Test ID | Required test | Available supporting evidence | Current assessment |
 |---|---|---|---|
 | T1 | Reachability | Local application workflows and EC2 configuration | Partial evidence |
-| T2 | Container cooperation | Local Flask-to-PostgreSQL communication and server Docker installation | Pending Compose verification |
-| T3 | Persistence | Existing records retained after restarting the same container | Pending recreation verification |
+| T2 | Container cooperation | Compose health, report submission, search, logs, and private database port verified locally | PASS for local Compose; AWS deployment remains separate |
+| T3 | Persistence | Synthetic report retained after local PostgreSQL container recreation | Partial; EBS-backed AWS persistence remains pending |
 | T4 | Storage protection | Temporary local image storage only | Pending S3 integration |
 | T5 | Recovery | Local database restart and recovery | Pending EBS recovery verification |
 | T6 | Security | Network configuration and attached IAM instance profile | Partial evidence |
 | T7 | Automation | AWS infrastructure verification script output | Partial evidence |
-| T8 | Operational failure | Local database failure diagnosis and recovery | Partial evidence |
+| T8 | Operational failure | Local database failure recovery and app stop/start recovery logs | Partial; AWS failure/recovery demonstration remains pending |
 
-No mandatory test is marked as fully passed in this
-consolidated report.
+T2 is passed for the local Compose scope. The remaining mandatory
+tests are partial or pending because AWS deployment, EBS, S3, IAM, and
+recovery requirements have not all been demonstrated.
 
 Partial evidence indicates that related verification
 activities have been completed, but the complete mandatory
@@ -280,35 +281,38 @@ test criteria have not yet been demonstrated.
 
 ## 6. Local Multi-container Testing
 
-The Docker Compose integration tests remain pending.
+The Dockerfile and Docker Compose stack were built and tested locally
+on 17 December 2026. A synthetic report was submitted, retrieved, and
+verified after PostgreSQL container recreation in an isolated Compose
+project. This verifies local Compose integration only; it does not
+verify EC2 or EBS deployment.
 
 | Verification | Status |
 |---|---|
-| Application Dockerfile | Pending |
-| Docker Compose configuration | Pending |
-| Application container build | Not tested |
-| Application and database service startup | Not tested |
-| Internal Docker network communication | Not tested |
-| Compose service status and health checks | Not tested |
-| Application and database container logs | Not tested |
-| Database port not published to the host | Not tested |
-| Reporting workflow through Compose | Not tested |
-| Search workflow through Compose | Not tested |
-| Persistence after container recreation | Not tested |
+| Application Dockerfile | Built successfully; app runs as UID 10001 |
+| Docker Compose configuration | `docker compose config --quiet` passed |
+| Application container build | PASS |
+| Application and database service startup | PASS; both services became healthy |
+| Internal Docker network communication | PASS; app submitted and searched a report through PostgreSQL |
+| Compose service status and health checks | PASS |
+| Application and database container logs | Available with `docker compose logs`; not retained as evidence |
+| Database port not published to the host | PASS; no host binding shown for PostgreSQL |
+| Reporting workflow through Compose | PASS; synthetic report submitted |
+| Search workflow through Compose | PASS; submitted report retrieved |
+| Persistence after container recreation | PASS; report remained searchable after recreating PostgreSQL |
+| App service recovery after stop/start | PASS; app returned healthy and home and search returned HTTP 200 |
+| Restart logs | Captured in `evidence/milestone-c/docker-recovery/service-restart-recovery-2026-12-17.log` |
 
-**Current dependency:** Issue #6 — Docker and Deployment.
-
-The existing isolated PostgreSQL test container must not
-be presented as the final multi-container deployment.
-
-This section must be updated following actual Docker
-Compose integration testing.
+The persistence check used a disposable Compose project and synthetic
+data. Its containers and named volumes were removed after verification.
+The app stop/start recovery check used the main local stack; PostgreSQL
+was not stopped and no existing database records were changed.
 
 ## 7. Current Limitations and Dependencies
 
 | Limitation or dependency | Impact |
 |---|---|
-| Docker Compose integration pending | Final local multi-container verification cannot yet be completed |
+| AWS deployment and EBS integration pending | EC2 deployment and EBS-backed database persistence remain unverified |
 | S3 integration pending | Protected image upload and retrieval remain unverified |
 | EBS integration pending verification | Cloud database persistence remains unverified |
 | Network connectivity results incomplete | Mandatory network security testing remains incomplete |
@@ -327,13 +331,10 @@ approval conditions.
 
 ## 8. Remaining Verification Activities
 
-- Complete local Docker Compose integration.
-- Verify reporting and retrieval through the Compose deployment.
-- Verify service status, health checks, logs, and networking.
-- Verify that PostgreSQL has no published host port.
-- Verify persistence after container recreation.
 - Complete S3 and authorized image retrieval integration.
 - Complete the mandatory AWS verification tests.
+- Have another team member reproduce the documented local Compose setup.
+- Complete AWS deployment and EBS-backed persistence and recovery verification.
 - Update actual results, execution dates, and evidence references.
 - Resolve or document remaining integration defects and restrictions.
 
@@ -349,14 +350,12 @@ The available AWS infrastructure evidence demonstrates
 configuration verification of EC2, VPC, subnets, routing,
 security groups, and the attached instance profile.
 
-However, the current results do not establish successful
-final Docker Compose integration, complete AWS application
-deployment, EBS persistence and recovery, or protected
-S3 object access.
+The local Docker Compose integration and vertical slice have been
+verified. The current results do not establish complete AWS application
+deployment, EBS persistence and recovery, or protected S3 object access.
 
 Milestone B verification remains incomplete until the
-required local multi-container testing and remaining
-checkpoint activities are completed.
+remaining checkpoint activities are completed.
 
 This document will be updated as additional verified
 results become available.

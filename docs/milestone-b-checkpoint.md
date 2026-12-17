@@ -37,18 +37,17 @@ specification, Milestone B requires:
 
 | Checkpoint requirement | Current status | Supporting evidence or dependency |
 |---|---|---|
-| Working local multi-container system | Pending | Issue #6 — Docker integration |
-| Initial Dockerfile | Pending | Issue #6 |
-| Initial Compose file | Pending | Issue #6 |
+| Working local multi-container system | Verified locally on 17 December 2026 | Compose startup, report/search workflow, container recreation persistence |
+| Initial Dockerfile | Built and run-tested | `Dockerfile` |
+| Initial Compose file | Validated and run-tested | `compose.yaml` |
 | EC2 setup evidence | Available | AWS configuration documentation and networking evidence |
 | VPC setup evidence | Available | VPC, subnet, routing, and security group evidence |
-| Vertical slice demonstration | Locally verified; Compose demonstration pending | Application testing results |
+| Vertical slice demonstration | Verified through Compose on 17 December 2026 | [Milestone B Testing Results](../tests/milestone-b-results.md) |
 | Remaining access restrictions | Initially documented | AWS Academy Learner Lab restrictions |
 | Remaining technical risks | Initially documented | Section 8 of this document |
 
-The checkpoint cannot yet be marked as complete because
-the required local multi-container system has not been
-verified.
+The local Docker requirement has since been verified. The checkpoint
+still requires the remaining milestone activities and their evidence.
 
 ## 4. Current Implementation
 
@@ -118,11 +117,12 @@ The current local application environment consists of:
 The application communicates successfully with
 PostgreSQL in this environment.
 
-However, this setup does not represent the required
-final local multi-container system.
-
-The initial Dockerfile and Docker Compose configuration
-remain pending integration under Issue #6.
+The Dockerfile and Compose configuration have been built and
+runtime-tested. Both services became healthy, the app submitted and
+retrieved a synthetic report through PostgreSQL, and the report
+remained available after PostgreSQL container recreation with its
+volume retained. Full results are in
+[Milestone B Testing Results](../tests/milestone-b-results.md).
 
 ## 5. Vertical Slice Demonstration
 
@@ -162,13 +162,11 @@ database storage, report retrieval, and filtering.
 
 ### 5.4. Remaining Demonstration Requirement
 
-The same reporting and retrieval workflow must be
-demonstrated using the integrated Docker Compose
-environment.
-
-The current local verification is supporting evidence
-and does not replace the required multi-container
-demonstration.
+The reporting and retrieval workflow has been demonstrated using the
+local Docker Compose environment on 17 December 2026. A synthetic report
+was submitted through Flask and retrieved from PostgreSQL through search.
+Independent reproduction by another team member and the AWS deployment
+remain outstanding.
 
 ## 6. Testing Status
 
@@ -193,7 +191,9 @@ documented through 32 verification checks.
 ### 6.2. Mandatory Project Tests
 
 The mandatory T1–T8 test plan has been prepared and
-mapped to technical requirements R1–R8.
+mapped to technical requirements R1–R8. Local Compose tests cover
+service health, application/database communication, persistence after
+PostgreSQL container recreation, and app stop/start recovery.
 
 Complete mandatory test execution remains pending.
 
@@ -233,7 +233,7 @@ already been encountered during implementation.
 
 | Risk | Potential impact | Mitigation or required action |
 |---|---|---|
-| Docker integration delay | Required local multi-container checkpoint cannot be completed | Coordinate Issue #6 integration |
+| AWS integration and independent verification | EC2/EBS deployment and another-member reproduction remain outstanding | Coordinate Issues #4, #5, #11, and #12 |
 | Application and database configuration mismatch | Container communication may fail | Verify service names, environment variables, and logs |
 | Database port exposure | Database may become externally accessible | Verify internal networking and unpublished database port |
 | Incorrect persistent storage configuration | Database records may be lost after recreation | Verify persistence using synthetic records |
@@ -259,15 +259,15 @@ unless supported by actual test results.
 - [x] Prepare the mandatory T1–T8 test plan.
 - [x] Prepare initial Milestone B testing results.
 - [x] Update the initial README.
-- [ ] Integrate the initial Dockerfile.
-- [ ] Integrate the initial Docker Compose configuration.
-- [ ] Build and start the local multi-container system.
-- [ ] Verify application and database communication.
-- [ ] Verify container status, health, and logs.
-- [ ] Verify that the database port is not published.
-- [ ] Verify database persistence after container recreation.
-- [ ] Demonstrate the vertical slice using Docker Compose.
-- [ ] Update testing results with actual integration evidence.
+- [x] Integrate the initial Dockerfile.
+- [x] Integrate the initial Docker Compose configuration.
+- [x] Build and start the local multi-container system.
+- [x] Verify application and database communication.
+- [x] Verify container status, health, and logs.
+- [x] Verify that the database port is not published.
+- [x] Verify database persistence after container recreation.
+- [x] Demonstrate the vertical slice using Docker Compose.
+- [x] Update testing results with actual integration evidence.
 - [ ] Review remaining restrictions and technical risks.
 - [ ] Finalize the checkpoint assessment.
 
@@ -294,8 +294,9 @@ Initial EC2 and VPC configuration evidence is available.
 The mandatory test plan, initial testing summary, and
 local development documentation have been prepared.
 
-The required local multi-container system and integrated
-vertical slice demonstration remain pending.
+The local multi-container system and vertical slice have been verified.
+Independent teammate reproduction, AWS integration, and other remaining
+checkpoint activities are still pending.
 
 Milestone B must remain in progress until the remaining
 checkpoint requirements have been implemented, verified,
