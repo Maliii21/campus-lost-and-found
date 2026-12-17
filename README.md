@@ -11,8 +11,12 @@ to help university students, faculty, and staff report,
 search for, and recover lost or found personal belongings.
 
 The system provides a centralized platform for managing
-lost-and-found reports, storing item information, and
-securely managing uploaded images using AWS cloud services.
+lost-and-found reports and storing item information.
+
+The current implementation operates locally using Docker
+Compose. Integration with AWS services for cloud deployment,
+persistent storage, and protected image access remains
+in progress.
 
 ## Project Objectives
 
@@ -69,7 +73,9 @@ The search interface currently displays image placeholders.
 Authorized image retrieval through Amazon S3 remains pending.
 
 Both core workflows have been implemented and verified
-in the local development environment.
+in the standalone local development environment and
+independently reproduced using Docker Compose on
+17 December 2026.
 
 ## Technology Stack
 
@@ -77,6 +83,7 @@ in the local development environment.
 |---|---|
 | Frontend | HTML, CSS, Bootstrap |
 | Backend | Python, Flask |
+| Application Server | Gunicorn |
 | Database | PostgreSQL |
 | Containerization | Docker, Docker Compose |
 | Cloud Computing | Amazon Web Services (AWS) |
@@ -94,8 +101,12 @@ in the local development environment.
 The proposed architecture consists of a Linux EC2 instance
 deployed within a custom Amazon VPC.
 
-The application and database will run as separate
-Docker containers managed using Docker Compose.
+The application and database currently run as separate
+Docker containers managed using Docker Compose in the
+verified local environment.
+
+The same multi-container architecture is intended for
+the AWS deployment.
 
 - Public subnet for the EC2 instance.
 - Private subnet reserved for future expansion.
@@ -149,6 +160,7 @@ campus-lost-and-found/
 │   ├── cost/
 │   ├── report/
 │   ├── demo/
+│   ├── milestone-b-checkpoint.md
 │   └── contribution-log.md
 ├── evidence/
 │   ├── milestone-a/
@@ -162,7 +174,8 @@ campus-lost-and-found/
 ```
 
 The Dockerfile, compose.yaml, and requirements.txt files
-are planned deployment components pending Docker integration.
+have been implemented and verified through independent
+local Docker Compose testing.
 
 Local environment files, virtual environments, database data,
 and uploaded test images are not part of the tracked
@@ -207,26 +220,27 @@ Milestones, Labels, and GitHub Projects.
 
 ### Prerequisites
 
-For the current local development environment:
+For local Docker Compose deployment:
 
 - Git
-- Python 3.13.1 (tested version)
-- Docker Engine or Docker Desktop
-- PowerShell
-
-For the planned cloud deployment:
-
+- Docker Engine or Docker Desktop with Linux container support
 - Docker Compose
-- AWS CLI
+- PowerShell for the following Windows instructions
+
+For the planned AWS deployment:
+
 - Authorized AWS Academy Learner Lab access
+- AWS CLI
+- Docker and Docker Compose on the EC2 instance
 
-### Local Development
+### Local Docker Compose Deployment
 
-The current local setup runs Flask in a Python virtual
-environment and PostgreSQL in an isolated Docker container.
+The verified local environment runs Flask and PostgreSQL
+as separate Docker containers connected through an internal
+Docker network.
 
-These instructions are intended for Windows PowerShell
-and should be executed from the repository root.
+The following instructions are intended for Windows
+PowerShell and should be executed from the repository root.
 
 #### 1. Clone the repository
 
@@ -237,84 +251,52 @@ cd campus-lost-and-found
 
 Use the branch containing the required implementation.
 
-#### 2. Prepare the Python environment
+#### 2. Verify Docker availability
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install Flask==3.1.3 psycopg2-binary==2.9.13
+docker --version
+docker compose version
 ```
 
-These are the dependency versions used during local testing.
+Docker must be running before starting the application.
 
-#### 3. Configure environment variables
+#### 3. Configure the environment
+
+Create the local environment file if it does not already exist:
 
 ```powershell
-$env:POSTGRES_DB = "lostfound"
-$env:POSTGRES_USER = "app_user"
-$env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString("N")
-$env:DB_HOST = "127.0.0.1"
-$env:DB_PORT = "5433"
-$env:SECRET_KEY = [guid]::NewGuid().ToString("N")
-$env:MAX_UPLOAD_SIZE_MB = "5"
-$env:ALLOWED_IMAGE_EXTENSIONS = "jpg,jpeg,png,webp"
-$env:LOCAL_UPLOAD_PATH = Join-Path (Get-Location).Path "local-data\uploads"
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 ```
 
-The `.env.example` file documents the project configuration
-variables.
+Open `.env` and configure unique values for:
 
-The current standalone Flask setup reads environment variables
-from the running process. Creating a `.env` file alone is not
-sufficient to configure this setup.
+- `SECRET_KEY`
+- `POSTGRES_PASSWORD`
 
-Never commit actual credentials or secret values.
+Keep the remaining default settings unless a different
+local configuration is required.
 
-#### 4. Start PostgreSQL
+Do not overwrite an existing `.env` file or change the
+database password without considering the existing
+PostgreSQL volume configuration.
 
-For a fresh local test environment:
+The `.env` file is excluded from Git. Never commit
+actual credentials or secret values.
+
+#### 4. Validate and start the application
 
 ```powershell
-$initSql = (Resolve-Path database/init.sql).Path
-
-docker run -d `
-  --name lostfound-test-db `
-  -e POSTGRES_DB `
-  -e POSTGRES_USER `
-  -e POSTGRES_PASSWORD `
-  -p 127.0.0.1:5433:5432 `
-  --mount "type=bind,source=$initSql,target=/docker-entrypoint-initdb.d/init.sql,readonly" `
-  postgres:16
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
 ```
 
-Verify database readiness:
+Wait until both application and database services
+report a healthy status.
 
-```powershell
-docker exec lostfound-test-db pg_isready -U app_user -d lostfound
-```
-
-If the test container already exists, reuse it instead
-of creating another container with the same name.
-
-```powershell
-docker start lostfound-test-db
-$env:POSTGRES_PASSWORD = docker exec lostfound-test-db printenv POSTGRES_PASSWORD
-```
-
-The database is initialized using `database/init.sql`.
-
-The temporary host port is bound to localhost for local
-development only. The final Compose deployment must keep
-PostgreSQL on the internal container network without
-publishing its port to the host.
-
-#### 5. Start the Flask application
-
-```powershell
-python -m flask --app app:create_app run --host 127.0.0.1 --port 5000
-```
-
-Open the following application pages:
+#### 5. Access the application
 
 - Home: http://127.0.0.1:5000/
 - Report an item: http://127.0.0.1:5000/report
@@ -322,30 +304,69 @@ Open the following application pages:
 
 Use synthetic data when submitting and searching for reports.
 
-The Flask development server is intended for local testing
-and is not the final cloud deployment configuration.
+The application is published on host port 5000 by default.
+PostgreSQL communicates with the application through
+the internal Docker network and is not published to
+a host port.
 
-#### 6. Stop the local environment
+#### 6. Verify service readiness and logs
 
-Stop Flask using Ctrl+C.
-
-Stop the PostgreSQL test container:
+Using the default database name and user:
 
 ```powershell
-docker stop lostfound-test-db
+docker compose exec -T db pg_isready -U app_user -d lostfound
+docker compose logs --tail 50 app db
 ```
 
-Do not remove the database container or its stored data
-unless an intentional and authorized cleanup is required.
+The application runs using Gunicorn under a non-root
+container user.
 
-### Docker Compose Deployment
+#### 7. Stop or restart the environment
 
-The final Docker Compose configuration remains pending
-integration under Issue #6.
+Stop the running services:
 
-Build, startup, networking, health verification, and
-container recreation instructions will be documented
-after the configuration has been implemented and tested.
+```powershell
+docker compose stop
+```
+
+Start the existing services again:
+
+```powershell
+docker compose start
+```
+
+To remove the containers and network while retaining
+the named volumes:
+
+```powershell
+docker compose down
+```
+
+Database records are stored in the PostgreSQL named volume.
+
+Do not use `docker compose down --volumes` unless permanent
+removal of the stored local data is explicitly intended
+and authorized.
+
+### Local Setup Documentation
+
+Detailed configuration, verification, persistence testing,
+and troubleshooting instructions are available in:
+
+- [Local Setup Guide](docs/operations/local-setup.md)
+- [Docker Troubleshooting](docs/operations/docker-troubleshooting.md)
+- [Milestone B Testing Results](tests/milestone-b-results.md)
+
+The local Docker Compose setup was initially implemented
+and verified by Mohamed Ibrahim and independently reproduced
+by Maryam Elhabal on 17 December 2026.
+
+Local named-volume persistence does not establish
+Amazon EBS-backed persistence.
+
+The original standalone application testing results
+remain documented separately in
+[Application Local Testing Results](tests/application-testing-results.md).
 
 ### AWS Deployment
 
@@ -380,13 +401,34 @@ technical requirements R1–R8.
 
 ### Current Testing Results
 
-- 67 documented local application verification checks passed.
+- 67 documented standalone local application verification
+  checks passed.
 - 26 search testing scenarios were documented through
   32 verification checks.
-- Both core application workflows were verified locally.
 - Temporary local image storage was verified.
 - Initial AWS infrastructure configuration was verified.
-- Final Docker Compose and cloud verification remain pending.
+- Docker Compose configuration and image building were
+  successfully verified.
+- Both application and PostgreSQL containers became healthy.
+- Internal service communication and database port isolation
+  were verified.
+- Non-root application execution was verified.
+- Both core user workflows were independently reproduced
+  using Docker Compose.
+- Two synthetic reports were retained with unchanged field
+  values and timestamps after PostgreSQL container recreation.
+- Independent local Compose verification was completed
+  on 17 December 2026.
+
+The independent Compose results are documented separately
+from the original 67 local application verification checks.
+
+Local container cooperation and database persistence
+have been verified.
+
+Complete AWS deployment, EBS-backed persistence and recovery,
+protected S3 access, and the remaining mandatory cloud tests
+are still pending.
 
 The local verification results do not constitute successful
 completion of all mandatory T1–T8 tests.
@@ -397,6 +439,7 @@ completion of all mandatory T1–T8 tests.
 - [Application Local Testing Results](tests/application-testing-results.md)
 - [Milestone B Testing Results](tests/milestone-b-results.md)
 - [Network Security Test Results](tests/network-security-results.md)
+- [Milestone B Technical Checkpoint](docs/milestone-b-checkpoint.md)
 
 ### Supporting Evidence
 
@@ -404,6 +447,7 @@ completion of all mandatory T1–T8 tests.
 - [Search Testing](evidence/milestone-b/search-testing/)
 - [Networking Evidence](evidence/milestone-b/networking/)
 - [Milestone C Networking Evidence](evidence/milestone-c/networking/)
+- [Independent Docker Compose Testing](evidence/milestone-b/compose-testing/)
 
 ### Individual Contributions
 
@@ -459,6 +503,8 @@ All team members should:
 
 Current milestone: Milestone B — Technical Checkpoint.
 
+Last updated: 17 December 2026.
+
 ### Completed and Verified
 
 - Initial application architecture and database design.
@@ -466,31 +512,49 @@ Current milestone: Milestone B — Technical Checkpoint.
 - PostgreSQL schema and local database integration.
 - Temporary local image storage.
 - Search and retrieval workflow.
-- Local application testing and evidence collection.
+- Standalone local application testing and evidence collection.
 - Initial EC2 and VPC infrastructure configuration.
 - Infrastructure configuration verification.
 - Mandatory T1–T8 test plan.
-- Initial Milestone B testing results.
+- Initial Dockerfile and Docker Compose integration.
+- Local multi-container application testing.
+- Container health checks and log verification.
+- Internal container networking and database port isolation.
+- Non-root application runtime verification.
+- Local Docker image optimization and size comparison.
+- Local database persistence after container recreation.
+- Local vertical slice demonstration.
+- Independent Docker Compose reproduction.
+- Independent Compose testing evidence and results.
 
 ### Pending Integration and Verification
 
-- Dockerfile and Docker Compose integration.
-- Local multi-container application testing.
-- Internal container networking verification.
-- Database persistence after container recreation.
 - Amazon EBS integration and recovery testing.
 - Amazon S3 integration and authorized image retrieval.
 - Complete AWS application deployment.
-- Network connectivity and IAM operation testing.
+- AWS network connectivity and IAM operation testing.
 - Complete CLI and automation verification.
 - Final mandatory T1–T8 test execution.
-- Engineering experiments and final cost evaluation.
+- Remaining engineering experiments and final cost evaluation.
 
-The current local development environment is not the final
-cloud deployment.
+### Milestone B Assessment
 
-Milestone B remains incomplete until the remaining technical
-checkpoint requirements have been demonstrated and documented.
+The local multi-container system and meaningful application
+vertical slice have been independently verified.
+
+Initial EC2 and VPC setup evidence is available.
+Remaining access restrictions and technical risks
+have been documented.
+
+The technical checkpoint has supporting implementation
+and verification evidence. Final documentation review
+remains pending before checkpoint closure.
+
+See [Milestone B Technical Checkpoint](docs/milestone-b-checkpoint.md)
+for the detailed assessment.
+
+The current local Docker Compose environment is not
+the final AWS deployment.
 
 All cloud activities remain subject to AWS Academy Learner Lab
 restrictions and project requirements.
