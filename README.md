@@ -546,9 +546,11 @@ Initial EC2 and VPC setup evidence is available.
 Remaining access restrictions and technical risks
 have been documented.
 
-The technical checkpoint has supporting implementation
-and verification evidence. Final documentation review
-remains pending before checkpoint closure.
+The Milestone B technical checkpoint requirements have
+supporting implementation and verification evidence.
+
+The documentation review has been completed, and the
+project is ready for the technical checkpoint demonstration.
 
 See [Milestone B Technical Checkpoint](docs/milestone-b-checkpoint.md)
 for the detailed assessment.
