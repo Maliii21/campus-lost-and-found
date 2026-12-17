@@ -336,9 +336,11 @@ Final research analysis and experimental results will be documented as part of I
 
 The preliminary research documented above has been developed into the following engineering decision records:
 
-- [Decision 01 — EC2 Deployment Architecture](decision-01.md)
+- [Decision 01 — EC2 Instance Type Selection](decision-01.md)
 - [Decision 02 — PostgreSQL Persistent Storage](decision-02.md)
 - [Decision 03 — Docker Base Image Selection](decision-03.md)
+
+The preliminary single-EC2 versus separate-instance comparison is retained as architectural background. The formal EC2 engineering decision has been refined to compare t3.micro and t3.small, allowing both alternatives to preserve the required single-EC2 architecture.
 
 The Docker base image comparison performed by Mohamed Ibrahim has been selected as the measured engineering experiment for the final research deliverables.
 
