@@ -327,3 +327,34 @@ A repeatable experiment has been planned to evaluate PostgreSQL persistence and 
 The proposed engineering selections remain subject to final integration, measurement, and evidence-based evaluation.
 
 Final research analysis and experimental results will be documented as part of Issue #9 — Research, Final Architecture & Integration.
+
+## 9. Milestone C Research Update
+
+**Date:** 17 December 2026
+
+**Related Issue:** #9 — Research, Final Architecture & Integration
+
+The preliminary research documented above has been developed into the following engineering decision records:
+
+- [Decision 01 — EC2 Deployment Architecture](decision-01.md)
+- [Decision 02 — PostgreSQL Persistent Storage](decision-02.md)
+- [Decision 03 — Docker Base Image Selection](decision-03.md)
+
+The Docker base image comparison performed by Mohamed Ibrahim has been selected as the measured engineering experiment for the final research deliverables.
+
+The experiment demonstrated an 87.7% reduction in application image size when using `python:3.13-slim` instead of `python:3.13`.
+
+The analysis and supporting evidence are documented in:
+
+- [Engineering Experiment Results](experiment-results.md)
+- [Original Docker Optimization Documentation](docker-optimization.md)
+
+The comparative EBS experiment described in Section 5 remains unexecuted and is no longer required for the selected research measurement.
+
+Mandatory EBS persistence and snapshot restoration tests remain required.
+
+The preliminary S3 image access research in Section 4 will support the final architecture rationale and application integration.
+
+Decision 02 remains provisional until the final EBS storage configuration is confirmed.
+
+The original preliminary research is retained to preserve the engineering decision-making history.
