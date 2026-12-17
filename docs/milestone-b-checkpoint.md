@@ -6,17 +6,18 @@
 - **Course:** CSE363 — Cloud Computing
 - **Milestone:** B — Technical Checkpoint
 - **Target:** Week 13
-- **Related Issue:** #8
+- **Related Issues:** #6, #8
 - **Prepared by:** Maryam Elhabal
 - **Preparation date:** 14 December 2026
-- **Status:** In progress — integration pending
+- **Last updated:** 17 December 2026
+- **Status:** Technical checkpoint requirements verified; final documentation review pending
 
-This document summarizes the current implementation,
-available verification evidence, remaining dependencies,
-access restrictions, and technical risks for Milestone B.
+This document records the technical checkpoint assessment
+following successful local Docker Compose integration
+and independent verification on 17 December 2026.
 
-It represents an initial checkpoint assessment rather
-than confirmation of milestone completion.
+Final AWS deployment and mandatory cloud verification
+remain part of the subsequent integration activities.
 
 ## 2. Course Checkpoint Requirements
 
@@ -35,19 +36,37 @@ specification, Milestone B requires:
 
 ## 3. Current Checkpoint Assessment
 
-| Checkpoint requirement | Current status | Supporting evidence or dependency |
+| Checkpoint requirement | Current status | Supporting evidence |
 |---|---|---|
-| Working local multi-container system | Verified locally on 17 December 2026 | Compose startup, report/search workflow, container recreation persistence |
-| Initial Dockerfile | Built and run-tested | `Dockerfile` |
-| Initial Compose file | Validated and run-tested | `compose.yaml` |
-| EC2 setup evidence | Available | AWS configuration documentation and networking evidence |
-| VPC setup evidence | Available | VPC, subnet, routing, and security group evidence |
-| Vertical slice demonstration | Verified through Compose on 17 December 2026 | [Milestone B Testing Results](../tests/milestone-b-results.md) |
-| Remaining access restrictions | Initially documented | AWS Academy Learner Lab restrictions |
-| Remaining technical risks | Initially documented | Section 8 of this document |
+| Working local multi-container system | Independently verified | Healthy application and PostgreSQL services |
+| Initial Dockerfile | Completed and verified | `Dockerfile` |
+| Initial Compose file | Completed and verified | `compose.yaml` |
+| EC2 setup evidence | Available and reviewed | AWS configuration documentation and networking evidence |
+| VPC setup evidence | Available and reviewed | VPC, subnet, routing, and security group evidence |
+| Vertical slice demonstration | Independently verified | Successful reporting and retrieval through Docker Compose |
+| Remaining access restrictions | Documented | Section 7 of this document |
+| Remaining technical risks | Reviewed and documented | Section 8 of this document |
 
-The local Docker requirement has since been verified. The checkpoint
-still requires the remaining milestone activities and their evidence.
+The initial Docker Compose implementation and verification
+were completed by Mohamed Ibrahim.
+
+Independent reproduction was completed by Maryam Elhabal
+on 17 December 2026 following the merge of Pull Request #23.
+
+The local multi-container system, meaningful application
+workflow, and local database persistence were verified
+without modifying the application or container configuration.
+
+Supporting results:
+
+- [Milestone B Testing Results](../tests/milestone-b-results.md)
+- [Independent Compose Testing Evidence](../evidence/milestone-b/compose-testing/)
+
+The listed technical checkpoint requirements have supporting
+implementation or verification evidence.
+
+Final AWS deployment and complete mandatory cloud testing
+remain pending and are assessed separately.
 
 ## 4. Current Implementation
 
@@ -67,7 +86,8 @@ The following application components have been implemented:
 - Responsive user interface.
 
 Both core user workflows have been verified in the
-local development environment.
+standalone local development environment and independently
+reproduced in the Docker Compose environment.
 
 Application design:
 
@@ -108,21 +128,56 @@ Supporting documentation:
 
 ### 4.3. Docker Integration
 
-The current local application environment consists of:
+Initial application testing was performed using Flask
+in a Python virtual environment and PostgreSQL in an
+isolated Docker container.
 
-- Flask running in a Python virtual environment.
-- PostgreSQL running in an isolated Docker container.
-- Temporary local filesystem image storage.
+Following Docker integration, the current local
+multi-container environment consists of:
 
-The application communicates successfully with
-PostgreSQL in this environment.
+- A Flask application container using Python 3.13-slim.
+- Gunicorn as the application server.
+- A PostgreSQL 16 database container.
+- A shared internal Docker bridge network.
+- A persistent PostgreSQL named volume.
+- A named volume for temporary local image storage.
+- Environment-based application and database configuration.
+- Service health checks and restart policies.
+- A non-root application runtime using UID 10001.
 
-The Dockerfile and Compose configuration have been built and
-runtime-tested. Both services became healthy, the app submitted and
-retrieved a synthetic report through PostgreSQL, and the report
-remained available after PostgreSQL container recreation with its
-volume retained. Full results are in
-[Milestone B Testing Results](../tests/milestone-b-results.md).
+The application port 5000 is published to the host.
+The PostgreSQL port 5432 is not published.
+
+Mohamed Ibrahim implemented and initially verified
+the Docker Compose configuration.
+
+Maryam Elhabal independently reproduced the setup
+on 17 December 2026.
+
+The independent verification confirmed:
+
+- Successful application image building.
+- Healthy application and database containers.
+- Internal service communication.
+- Successful reporting and search workflows.
+- Database port isolation.
+- Application and database log availability.
+- Database persistence after container recreation.
+
+Both synthetic reports were retained with unchanged
+field values and timestamps after PostgreSQL container
+recreation.
+
+Supporting documentation:
+
+- [Local Setup Guide](operations/local-setup.md)
+- [Docker Troubleshooting](operations/docker-troubleshooting.md)
+- [Docker Optimization](research/docker-optimization.md)
+- [Milestone B Testing Results](../tests/milestone-b-results.md)
+
+The current named-volume configuration verifies local
+database persistence only. Amazon EBS-backed persistence
+and Amazon S3 integration remain pending.
 
 ## 5. Vertical Slice Demonstration
 
@@ -134,8 +189,9 @@ and retrieved.
 
 ### 5.2. Locally Verified Workflow
 
-The following workflow has been verified in the existing
-local development environment:
+The following workflow has been verified in both the
+standalone local development environment and the
+Docker Compose environment:
 
 1. A user opens the reporting page.
 2. The user submits a synthetic Lost or Found report.
@@ -147,8 +203,13 @@ local development environment:
 8. Flask retrieves matching records from PostgreSQL.
 9. The matching reports are displayed.
 
-Existing local testing verified report creation,
-database storage, report retrieval, and filtering.
+Independent Docker Compose testing confirmed successful
+Lost and Found report submission, PostgreSQL record storage,
+report retrieval, individual and combined search filters,
+and empty search result handling.
+
+Both synthetic reports remained available after PostgreSQL
+container recreation.
 
 ### 5.3. Demonstration Evidence
 
@@ -160,13 +221,33 @@ database storage, report retrieval, and filtering.
 - [Item Name Search](../evidence/milestone-b/search-testing/03-search-by-name.png)
 - [Combined Search Filters](../evidence/milestone-b/search-testing/09-combined-filters.png)
 
-### 5.4. Remaining Demonstration Requirement
+Independent Docker Compose demonstration evidence:
 
-The reporting and retrieval workflow has been demonstrated using the
-local Docker Compose environment on 17 December 2026. A synthetic report
-was submitted through Flask and retrieved from PostgreSQL through search.
-Independent reproduction by another team member and the AWS deployment
-remain outstanding.
+- [Healthy Compose Services](../evidence/milestone-b/compose-testing/02-compose-service-status.png)
+- [Successful Lost Report](../evidence/milestone-b/compose-testing/07-compose-lost-report-success.png)
+- [Successful Found Report](../evidence/milestone-b/compose-testing/08-compose-found-report-success.png)
+- [PostgreSQL Records](../evidence/milestone-b/compose-testing/09-compose-postgresql-records.png)
+- [Retrieved Reports](../evidence/milestone-b/compose-testing/10-compose-search-all.png)
+- [Combined Search Filters](../evidence/milestone-b/compose-testing/13-compose-combined-filters.png)
+- [Database Persistence](../evidence/milestone-b/compose-testing/15-compose-database-persistence.png)
+- [Search After Recreation](../evidence/milestone-b/compose-testing/16-compose-search-after-recreation.png)
+
+### 5.4. Demonstration Assessment
+
+The local Docker Compose vertical slice was initially
+verified by Mohamed Ibrahim and independently reproduced
+by Maryam Elhabal on 17 December 2026.
+
+Two synthetic reports were successfully created through
+Flask, stored in PostgreSQL, and retrieved through the
+search interface.
+
+The records remained available following PostgreSQL
+container recreation.
+
+**Result:** PASS for the local vertical slice demonstration.
+
+The deployed AWS application demonstration remains pending.
 
 ## 6. Testing Status
 
@@ -188,18 +269,42 @@ not independent test scenarios.
 Search and retrieval testing included 26 scenarios
 documented through 32 verification checks.
 
+Additional independent Docker Compose verification
+was completed on 17 December 2026.
+
+This verification covered configuration validation,
+image building, service health, database readiness,
+non-root application execution, internal networking,
+database port isolation, reporting, retrieval, and
+database persistence after container recreation.
+
+These results are documented separately from the
+67 original local application verification checks.
+
+Detailed results and evidence are available in
+[Milestone B Testing Results](../tests/milestone-b-results.md).
+
 ### 6.2. Mandatory Project Tests
 
 The mandatory T1–T8 test plan has been prepared and
-mapped to technical requirements R1–R8. Local Compose tests cover
-service health, application/database communication, persistence after
-PostgreSQL container recreation, and app stop/start recovery.
+mapped to technical requirements R1–R8.
 
-Complete mandatory test execution remains pending.
+| Test ID | Current assessment |
+|---|---|
+| T1 | Local reachability verified; AWS endpoint verification pending |
+| T2 | PASS for local Docker Compose cooperation |
+| T3 | Local database persistence verified; EBS-backed persistence pending |
+| T4 | Protected S3 storage and versioning pending |
+| T5 | EBS backup and recovery verification pending |
+| T6 | Partial security verification; AWS connectivity and IAM tests pending |
+| T7 | Partial automation evidence available |
+| T8 | Local failure and recovery evidence available; AWS demonstration pending |
 
-The existing local application results and infrastructure
-verification provide supporting evidence but do not
-establish successful completion of all mandatory tests.
+The complete mandatory cloud test execution remains pending.
+
+Successful local verification supports the technical
+checkpoint but does not establish completion of the
+final cloud implementation requirements.
 
 ### 6.3. Testing Documentation
 
@@ -233,14 +338,14 @@ already been encountered during implementation.
 
 | Risk | Potential impact | Mitigation or required action |
 |---|---|---|
-| AWS integration and independent verification | EC2/EBS deployment and another-member reproduction remain outstanding | Coordinate Issues #4, #5, #11, and #12 |
-| Application and database configuration mismatch | Container communication may fail | Verify service names, environment variables, and logs |
-| Database port exposure | Database may become externally accessible | Verify internal networking and unpublished database port |
-| Incorrect persistent storage configuration | Database records may be lost after recreation | Verify persistence using synthetic records |
-| S3 interface integration incomplete | Protected image upload and retrieval remain unavailable | Coordinate storage integration under Issue #5 |
+| AWS application integration pending | Complete deployed workflows remain unverified | Coordinate EC2, storage, and Docker deployment activities |
+| Application and database configuration mismatch | Communication may fail in the AWS environment | Reuse the verified local configuration and validate deployment settings |
+| Database port exposure | Database may become externally accessible | Preserve verified Compose port isolation and perform AWS connectivity tests |
+| Incorrect EBS storage configuration | Database records may be lost during cloud container recreation | Verify EBS mounting and database persistence before deployment acceptance |
+| S3 interface integration incomplete | Protected image upload and retrieval remain unavailable | Complete and verify S3 integration |
 | IAM permission limitations | Required storage or recovery operations may be denied | Verify permitted operations and document actual restrictions |
 | EC2 session interruption or IP change | Application endpoint may become unavailable | Follow the documented EC2 restart procedure |
-| Incomplete network connectivity evidence | Security requirements remain unverified | Perform actual allowed and blocked connection tests |
+| Incomplete network connectivity evidence | AWS security requirements remain unverified | Perform actual allowed and blocked connection tests |
 | Incomplete recovery verification | Cloud data recovery remains unproven | Complete EBS backup and recovery testing |
 
 The risks listed above include current dependencies
@@ -249,7 +354,7 @@ and potential technical problems.
 Potential risks are not recorded as confirmed defects
 unless supported by actual test results.
 
-## 9. Remaining Checkpoint Activities
+## 9. Checkpoint Activities and Completion Status
 
 - [x] Implement the local reporting workflow.
 - [x] Implement the local search and retrieval workflow.
@@ -267,9 +372,17 @@ unless supported by actual test results.
 - [x] Verify that the database port is not published.
 - [x] Verify database persistence after container recreation.
 - [x] Demonstrate the vertical slice using Docker Compose.
+- [x] Independently reproduce the local Docker Compose setup.
+- [x] Collect independent Compose verification evidence.
 - [x] Update testing results with actual integration evidence.
-- [ ] Review remaining restrictions and technical risks.
+- [x] Review remaining restrictions and technical risks.
+- [ ] Update the README with the verified Compose setup.
+- [ ] Update the contribution log with integration and testing contributions.
 - [ ] Finalize the checkpoint assessment.
+
+Final AWS deployment, EBS and S3 integration, and complete
+mandatory cloud testing remain subsequent integration
+activities.
 
 ## 10. Contribution and Documentation References
 
@@ -284,23 +397,38 @@ Project setup and current implementation status:
 
 ## 11. Checkpoint Conclusion
 
-The project currently demonstrates functional local
-reporting and retrieval workflows, PostgreSQL integration,
-temporary local image storage, and documented application
-testing results.
+The project demonstrates functional reporting and
+retrieval workflows, PostgreSQL integration, temporary
+local image storage, and documented application testing.
 
-Initial EC2 and VPC configuration evidence is available.
+The initial Dockerfile and Docker Compose configuration
+have been implemented and successfully verified.
 
-The mandatory test plan, initial testing summary, and
-local development documentation have been prepared.
+Independent verification by Maryam Elhabal on
+17 December 2026 confirmed that the local multi-container
+system can be reproduced successfully.
 
-The local multi-container system and vertical slice have been verified.
-Independent teammate reproduction, AWS integration, and other remaining
-checkpoint activities are still pending.
+Both application and database services became healthy,
+and meaningful user requests resulted in successful
+report creation and retrieval.
 
-Milestone B must remain in progress until the remaining
-checkpoint requirements have been implemented, verified,
-and documented.
+The PostgreSQL database retained both synthetic reports
+following container recreation.
+
+Initial EC2 and VPC configuration evidence is available,
+and remaining access restrictions and technical risks
+have been reviewed and documented.
+
+The technical checkpoint requirements listed in Section 2
+have supporting implementation or verification evidence.
+
+Final documentation review remains pending before
+checkpoint closure.
+
+Complete AWS application deployment, EBS-backed
+persistence and recovery, protected S3 storage, and
+the remaining mandatory cloud tests are not established
+by this checkpoint assessment.
 
 ## 12. Reference
 
