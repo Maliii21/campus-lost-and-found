@@ -1,0 +1,41 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261217161214
+Username: [redacted]
+RunAs User: [redacted]
+Configuration Name:
+Machine: [redacted]
+Host Application: Windows PowerShell
+$__copilotSuccess = $?
+$__copilotCommandFinished = $true
+ } finally { if ($__copilotCommandFinished) { if (-not $__copilotSuccess -and $LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) { $host.SetShouldExit($LASTEXITCODE) } elseif (-not $__copilotSuccess) { $host.SetShouldExit(1) } else { $host.SetShouldExit(0) } } }
+Process ID: 1148
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\college\sem 7\cloud\project\campus-lost-and-found-main\evidence\milestone-c\docker-recovery\service-restart-recovery-2026-12-17.log
+Service-recovery test started: 2026-12-17T16:12:14.3542430+02:00
+
+Configured restart policy: unless-stopped
+Stopping only the Flask service:
+
+
+Starting the Flask service again:
+
+App state after restart: running|healthy
+Home after restart: HTTP 200
+Database-backed search after restart: HTTP 200
+
+Recent container logs:
+
+Test passed: 2026-12-17T16:12:22.5772757+02:00
+**********************
+Windows PowerShell transcript end
+End time: 20261217161222
+**********************

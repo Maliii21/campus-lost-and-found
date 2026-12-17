@@ -390,10 +390,20 @@ configuration uses Docker-managed volumes; configuring the
 database volume on an Amazon EBS mount remains part of AWS
 deployment and verification.
 
-Docker Compose configuration validation passes. The full image
-build, startup, workflow, and persistence checks still need to
-be run because Docker Engine is not currently available on this
-machine.
+The Docker image has been built and the local Compose services have
+been started and verified healthy. The optimized image's home and
+database-backed search routes returned HTTP 200. A synthetic report
+was submitted and remained searchable after PostgreSQL container
+recreation in an isolated test stack. The app service was also stopped
+and restarted; it returned healthy and its home and search routes
+returned HTTP 200. EBS-backed persistence and AWS deployment remain to
+be verified.
+
+See [Docker Compose Troubleshooting](docs/operations/docker-troubleshooting.md)
+and [Docker Image Optimization](docs/research/docker-optimization.md)
+for local run instructions and measured image-size results. See
+[Local Docker Compose Setup](docs/operations/local-setup.md) for a
+reproducible local setup.
 
 ### AWS Deployment
 
@@ -434,7 +444,8 @@ technical requirements R1–R8.
 - Both core application workflows were verified locally.
 - Temporary local image storage was verified.
 - Initial AWS infrastructure configuration was verified.
-- Docker Compose runtime and cloud verification remain pending.
+- Local Docker Compose startup, optimized-image smoke tests, local-volume persistence after container recreation, and app stop/start recovery passed.
+- EBS-backed persistence and AWS deployment verification remain pending.
 
 The local verification results do not constitute successful
 completion of all mandatory T1–T8 tests.
@@ -452,6 +463,7 @@ completion of all mandatory T1–T8 tests.
 - [Search Testing](evidence/milestone-b/search-testing/)
 - [Networking Evidence](evidence/milestone-b/networking/)
 - [Milestone C Networking Evidence](evidence/milestone-c/networking/)
+- [Docker Service Recovery Evidence](evidence/milestone-c/docker-recovery/service-restart-recovery-2026-12-17.log)
 
 ### Individual Contributions
 
@@ -467,6 +479,9 @@ trade-offs, and experimental measurements will be
 documented in:
 
 [Research Documentation](docs/research/)
+
+The local image-size comparison and non-root verification are recorded in
+[Docker Image Optimization](docs/research/docker-optimization.md).
 
 ## Cost Management
 
