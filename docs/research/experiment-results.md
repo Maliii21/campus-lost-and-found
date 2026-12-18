@@ -16,7 +16,7 @@
 
 **Experiment date:** 17 December 2026
 
-**Status:** Completed — Local Measurement
+**Status:** Completed — Local Measurement and AWS Deployment Verified
 
 ## 1. Experiment Objective
 
@@ -121,7 +121,7 @@ The results support selecting `python:3.13-slim` for the current application.
 - The available evidence reports one size measurement per configuration.
 - Runtime verification does not establish full functional equivalence under every workload.
 - Future application dependencies may change the measured image size.
-- EBS-backed persistence, S3 integration, and AWS recovery require separate verification.
+- EBS-backed persistence, S3 integration, and AWS recovery were verified separately and were not part of this controlled image-size experiment.
 
 ## 10. Conclusion
 
@@ -129,7 +129,7 @@ The experiment demonstrates an 87.7% reduction in application image size through
 
 The measured results support the engineering selection documented in Decision 03 and provide quantitative evidence for the project's container optimization requirement.
 
-Final AWS deployment and mandatory cloud verification tests remain separate activities.
+Subsequent AWS deployment and redeployment verified container health, non-root execution, reporting, search, PostgreSQL connectivity, EBS persistence, and S3 image integration. These results support deployment suitability but do not constitute a comparative AWS image-size experiment. The original measured reduction remains 87.7%.
 
 ## 11. Supporting Evidence
 
@@ -138,3 +138,4 @@ Final AWS deployment and mandatory cloud verification tests remain separate acti
 - [Application Dockerfile](../../Dockerfile)
 - [Docker Compose configuration](../../compose.yaml)
 - [Independent local verification results](../../tests/milestone-b-results.md)
+- [Final AWS deployment and redeployment verification](../operations/aws-deployment.md)
