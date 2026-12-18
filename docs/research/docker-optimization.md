@@ -94,9 +94,87 @@ The non-root setting can be checked in a running Compose app container:
 docker compose exec -T app id
 ```
 
-## Limitations
+## Final AWS Deployment Verification — Milestone C
 
-This is a local image-size comparison, not an EC2 deployment benchmark.
-It does not verify EBS-backed PostgreSQL persistence, S3 access, or
-production workload performance. Coordinate those checks with the
-infrastructure and storage owners before treating #12 as complete.
+The optimized application was successfully built and deployed on Amazon EC2 on 18 December 2026.
+
+### Final Build Environment
+
+| Component | Configuration |
+|---|---|
+| EC2 instance type | t3.small |
+| Operating system | Amazon Linux 2023 |
+| Docker Engine | 25.0.14 |
+| Docker Compose | v2.29.7 |
+| Repository commit | a57105de8a0c0c62a5488ea143a8426c8804ede8 |
+| Application base image | python:3.13-slim |
+| Build method | Clean repository export and build with --no-cache |
+
+### Final AWS Build Results
+
+| Metric | Actual Result |
+|---|---|
+| Build status | PASS |
+| Completed build steps | 12/12 |
+| Reported build duration | 7.8 seconds |
+| Final application image size | 160,655,286 bytes |
+| Final application image size in MiB | 153.21 MiB |
+| Application container health | Healthy |
+| Database container health | Healthy |
+
+The application was rebuilt from a clean repository archive whose SHA256 checksum was verified after transfer to EC2.
+
+The new image was successfully deployed using the existing Compose project, EBS-backed PostgreSQL data directory, and named uploads volume.
+
+### Final Runtime Verification
+
+| Verification | Actual Result | Status |
+|---|---|---|
+| Non-root application user | UID/GID 10001 | PASS |
+| Flask debug mode | Disabled | PASS |
+| AWS authentication | Instance IAM role | PASS |
+| Home route | HTTP 200 | PASS |
+| Report route | HTTP 200 | PASS |
+| Search route | HTTP 200 | PASS |
+| PostgreSQL connectivity | Accepting connections | PASS |
+| EBS-backed database storage | Correct bind mount | PASS |
+| Existing records after recreation | 2/2 preserved | PASS |
+| Existing S3 image retrieval | Image displayed | PASS |
+| New Lost and Found reports | Created and retrieved | PASS |
+| Final database records | 4 records | PASS |
+| Final S3 report images | 2 objects | PASS |
+
+### Engineering Benefits and Trade-offs
+
+The slim Python base image reduces the application image footprint compared with the full Python base image, as demonstrated by the controlled local experiment.
+
+Running the application as a dedicated non-root user reduces the privileges available to the application process inside the container. However, this does not eliminate application vulnerabilities or replace network security and IAM controls.
+
+The `.dockerignore` configuration excludes unnecessary development files and sensitive configuration from the build context. Pinned direct dependencies and installation without pip's download cache also support a smaller and more controlled application image.
+
+A slim base image may require additional system packages if future dependencies need native libraries or compilation tools.
+
+### Limitations
+
+The original measured reduction of 87.7% applies only to the controlled local comparison performed on 17 December 2026.
+
+The final EC2 image size of 153.21 MiB is a separate deployment measurement. The AWS build used a different Docker environment and updated application dependencies, including Boto3. Therefore, it must not be directly compared with the original baseline to calculate a new optimization percentage.
+
+The reported AWS build duration of 7.8 seconds represents one build execution and does not establish a measured deployment speed improvement. The base image was already available locally.
+
+Compressed registry transfer size, comparative memory consumption, CPU performance, and production workload performance were not measured in the optimization experiment.
+
+### Supporting Evidence
+
+- [Controlled local experiment results](experiment-results.md)
+- [Clean application build](../../evidence/milestone-c/docker-deployment/04-clean-application-build.png)
+- [Clean redeployment and persistence](../../evidence/milestone-c/docker-deployment/05-clean-redeployment-and-persistence.png)
+- [Post-redeployment integration](../../evidence/milestone-c/docker-deployment/06-post-redeployment-integration.png)
+- [Final application workflow](../../evidence/milestone-c/docker-deployment/08-final-application-workflow.png)
+- [Final database and S3 verification](../../evidence/milestone-c/docker-deployment/09-final-database-and-s3-verification.png)
+
+## Conclusion
+
+The project successfully implemented and verified two container improvements: a smaller Python base image and non-root application execution.
+
+The controlled local experiment demonstrated an 87.7% reduction in image size, while the final AWS deployment confirmed that the optimized application supported PostgreSQL integration, EBS-backed persistence, S3 image storage, and the required Lost and Found workflows.
