@@ -6,7 +6,7 @@
 
 **Author:** Maryam Elhabal | **Updated:** 19 December 2026
 
-**Status:** Final Selection — AWS Verified
+**Status:** Final Selection — Local Measurement and AWS Deployment Verified
 
 ## 1. Decision Question
 

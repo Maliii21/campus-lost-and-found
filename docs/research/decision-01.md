@@ -26,7 +26,7 @@ Which EC2 instance type balances cost and resources for hosting Flask and Postgr
 | Baseline CPU per vCPU | 10% | 20% |
 | CPU credits/hour | 12 | 24 |
 | Preliminary hourly cost | $0.0104 | $0.0208 |
-| Preliminary monthly compute | $1.36 | $2.71 |
+| Estimated cost at 130.36 operating hours | $1.36 | $2.71 |
 
 ## 4. Sources
 

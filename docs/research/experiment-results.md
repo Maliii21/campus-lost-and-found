@@ -16,7 +16,7 @@
 
 **Experiment date:** 17 December 2026
 
-**Status:** Completed — Local Measurement and AWS Deployment Verified
+**Status:** Completed — Local Experiment; Subsequent AWS Deployment Verified
 
 ## 1. Experiment Objective
 
