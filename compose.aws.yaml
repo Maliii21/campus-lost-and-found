@@ -1,0 +1,9 @@
+# AWS deployment override for EBS-backed PostgreSQL storage.
+services:
+  db:
+    volumes:
+      - type: bind
+        source: /mnt/ebs-data/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false

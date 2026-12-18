@@ -162,7 +162,15 @@ Search Items | Campus Lost-and-Found
 
                     <div class="card h-100 shadow-sm overflow-hidden">
 
-                        <!-- Temporary Image Placeholder -->
+                        {% if image_urls.get(report.id) %}
+                            <img
+                                src="{{ image_urls[report.id] }}"
+                                alt="{{ report.item_name }}"
+                                class="card-img-top"
+                                style="height: 220px; object-fit: contain;"
+                                loading="lazy"
+                                referrerpolicy="no-referrer">
+                        {% else %}
                         <div class="bg-light text-muted
                                     text-center py-5 border-bottom">
 
@@ -173,6 +181,8 @@ Search Items | Campus Lost-and-Found
                             {% endif %}
 
                         </div>
+
+                        {% endif %}
 
                         <div class="card-body">
 

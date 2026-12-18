@@ -36,6 +36,21 @@ def create_app():
         )
     )
 
+    # AWS S3 configuration
+    app.config["AWS_DEFAULT_REGION"] = os.getenv(
+        "AWS_DEFAULT_REGION", "us-east-1"
+    )
+    app.config["S3_BUCKET_NAME"] = os.getenv(
+        "S3_BUCKET_NAME", ""
+    ).strip()
+    app.config["S3_OBJECT_PREFIX"] = (
+        os.getenv("S3_OBJECT_PREFIX", "reports/").strip("/")
+        + "/"
+    )
+    app.config["S3_PRESIGNED_URL_EXPIRATION"] = int(
+        os.getenv("S3_PRESIGNED_URL_EXPIRATION", "300")
+    )
+
     # Limit the total HTTP request size
     app.config["MAX_CONTENT_LENGTH"] = (
         app.config["MAX_UPLOAD_SIZE_MB"] + 1
