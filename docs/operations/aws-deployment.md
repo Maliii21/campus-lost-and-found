@@ -142,11 +142,18 @@ Configure the following variables:
 
 For an existing deployment, preserve the current environment configuration and database credentials instead of generating new values.
 
-During the verified clean redeployment, the existing environment file was copied securely:
+For subsequent redeployments, copy the environment file from the currently active deployment directory into the newly extracted deployment directory.
+
+Run the following commands from the new deployment directory:
 
 ```bash
-install -m 600 ~/campus-lost-and-found/.env ~/campus-clean-deployment/.env
+read -r -p "Active deployment directory (absolute path): " ACTIVE_DIR
+install -m 600 "$ACTIVE_DIR/.env" .env
 ```
+
+At the time of final verification, the active deployment directory was `/home/ec2-user/campus-maryam-verification`.
+
+Preserve the existing database credentials and application configuration.
 
 Never commit `.env`, SSH private keys, AWS credentials, or secret values to the repository.
 
