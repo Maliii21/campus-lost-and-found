@@ -10,7 +10,7 @@ from flask import (
 )
 
 from .db import insert_report, search_reports
-from .storage import upload_image, delete_image
+from .storage import upload_image, delete_image, get_image_url
 
 main = Blueprint("main", __name__)
 
@@ -150,7 +150,7 @@ def report():
             return render_template("report.html"), 400
 
 
-        # Store the optional image locally
+        # Store the optional image
         image_key = None
 
         if image and image.filename:
@@ -281,8 +281,22 @@ def search():
             search_failed=True
         ), 500
 
+    image_urls = {}
+
+    for item in reports:
+        try:
+            image_urls[item["id"]] = get_image_url(
+                item["image_key"]
+            )
+        except Exception:
+            current_app.logger.warning(
+                "Unable to generate image URL."
+            )
+            image_urls[item["id"]] = None
+
     return render_template(
         "search.html",
+        image_urls=image_urls,
         reports=reports,
         filters=filters,
         search_failed=False
