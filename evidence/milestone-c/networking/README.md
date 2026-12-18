@@ -15,3 +15,41 @@ source IP were blacked out before publication.
 | 07-internet-gateway-attached | Internet Gateway attached to the project VPC |
 | 08-public-rt-routes | Public route table routes: 10.0.0.0/16 local and 0.0.0.0/0 to the Internet Gateway |
 | 09-security-group-inbound-rules | Application security group: two inbound rules |
+
+## Final shared infrastructure validation - 2026-12-18
+
+The original evidence above relates to Catherine Adel's initial infrastructure.
+
+The final shared infrastructure was reproduced by Omar Ali and validated by Maryam Elhabal.
+
+| File | Evidence |
+|---|---|
+| 10-application-reachability.png | Authorized application access, HTTP 200 |
+| 11-blocked-postgresql-access.png | External PostgreSQL connection timeout |
+| 12-blocked-unauthorized-ssh.png | Unauthorized CloudShell SSH connection timeout |
+| 13-authorized-ssh-access.png | Successful authorized TCP connection and SSH login |
+| 14-final-deployment-verification.png | Healthy containers, unpublished database port, EBS mount and Docker status |
+| 15a-final-infrastructure-verification.png | EC2, IAM profile, VPC, subnets and routing verification |
+| 15b-final-infrastructure-verification.png | Security group verification and absence of NAT Gateway and Elastic IPs |
+| 16-before-ec2-restart.png | Healthy application and database before stop/start |
+| 17-ec2-stopped.png | EC2 instance stopped |
+| 18-ec2-started.png | EC2 instance running after startup |
+| 19-application-reachability-after-restart.png | HTTP 200 and authorized SSH after restart |
+| 20-automatic-recovery-verification.png | Automatic Docker and EBS recovery, healthy containers and retained database records |
+
+## Related evidence
+
+- ../final-infrastructure/ - Final infrastructure reproduction and server bootstrap.
+- ../storage/ - IAM, EBS persistence, snapshot recovery and S3 integration.
+
+## Results
+
+- Infrastructure verification: 10/10 checks passed.
+- Network security: five PASS results and one conditional PASS.
+- EC2 automatic recovery: PASS.
+
+The unauthorized SSH timeout is consistent with the security group restrictions, but CloudShell routing limitations cannot be independently excluded.
+
+Detailed results: ../../../tests/network-security-results.md
+
+Recovery procedure: ../../../docs/operations/ec2-restart.md
