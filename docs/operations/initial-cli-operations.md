@@ -16,6 +16,17 @@ Verify the deployed AWS infrastructure using authorized, read-only AWS CLI opera
 
 ## 3. Initial CLI Operations
 
+Before running the inspection commands, configure the authorized AWS profile and project resource variables:
+
+```powershell
+$env:AWS_PROFILE = "andrew-lab"
+$VpcId = "vpc-022dac1d4884cc6d5"
+$AccountId = aws sts get-caller-identity --query Account --output text
+$BucketName = "campus-lost-and-found-$AccountId"
+```
+
+Use the corresponding resource identifiers if the infrastructure is redeployed.
+
 ### 3.1 EC2 Instance Inspection
 
 ```powershell

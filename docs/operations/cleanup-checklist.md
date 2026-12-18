@@ -80,6 +80,7 @@ Permanent cleanup must only occur after team authorization and completion of the
 - [ ] Delete project snapshots when no longer required.
 - [ ] Remove all S3 object versions and delete markers.
 - [ ] Verify that the S3 bucket is empty before deleting it.
+- [ ] Delete the empty project S3 bucket after team authorization.
 
 ### Stage C — Networking
 
