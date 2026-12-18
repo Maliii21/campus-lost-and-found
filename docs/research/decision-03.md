@@ -1,57 +1,49 @@
 # Decision 03 — Docker Base Image Selection
 
-**Project:** Campus Lost-and-Found
-**Course:** CSE363 — Cloud Computing
-**Related Issues:** #9, #12
-**Related Requirement:** R6
-**Author:** Maryam Elhabal
-**Date:** 17 December 2026
+**Project:** Campus Lost-and-Found | **Course:** CSE363
+
+**Issues:** #9, #12 | **Requirement:** R6
+
+**Author:** Maryam Elhabal | **Updated:** 19 December 2026
+
+**Status:** Final Selection — Local Measurement and AWS Deployment Verified
 
 ## 1. Decision Question
 
-Should the Flask application use the standard Python 3.13 Docker base image or the Python 3.13 slim base image?
+Should the Flask application use the standard Python 3.13 image or the slim image?
 
 ## 2. Alternatives
 
-- **A — Standard Python Image:** Use `python:3.13`, which includes a broader set of system packages and development tools.
-- **B — Slim Python Image:** Use `python:3.13-slim`, which provides a smaller base image with fewer preinstalled system packages.
+- **A — Standard:** `python:3.13`, with more preinstalled system packages.
+- **B — Slim:** `python:3.13-slim`, with a smaller package footprint.
 
-## 3. Criteria
+## 3. Comparison Criteria
 
-| Criterion | Standard Image | Slim Image |
+| Criterion | Standard | Slim |
 |---|---|---|
 | Measured image size | 1,575.8 MiB | 193.4 MiB |
-| Dependency availability | More preinstalled packages | Additional packages may be required |
+| Package availability | Broader | Fewer packages |
 | Storage requirements | Higher | Lower |
-| Expected transfer requirements | Higher | Lower |
-| Application compatibility | Broader system package availability | Required routes verified locally |
-| Package footprint | Larger | Smaller |
+| Expected transfer size | Higher | Lower |
+| Compatibility | Broader packages | Tested functionality |
 
 ## 4. Sources
 
-- [Official Python Docker Image](https://hub.docker.com/_/python)
-- [Docker Build Best Practices](https://docs.docker.com/build/building/best-practices/)
+[Official Python Image](https://hub.docker.com/_/python) | [Docker Build Best Practices](https://docs.docker.com/build/building/best-practices/)
 
-## 5. Evidence
+## 5. Supporting Evidence
 
-- **Measured:** Mohamed Ibrahim compared both images on 17 December 2026 using Docker Engine 29.9.3 on Linux/amd64 through Docker Desktop on Windows 11 Pro.
-- **Measured:** The standard image occupied 1,652,365,485 bytes, while the slim image occupied 202,784,652 bytes, representing an 87.7% reduction.
-- **Observed:** Both builds used the same application source, dependencies, Docker instructions, and non-root user. Only the base image differed.
-- **Observed:** The optimized image returned HTTP 200 for the home and database-backed search routes and ran as UID 10001.
-- **Engineering opinion:** A smaller image is preferable for the project's limited deployment environment when required functionality remains available.
+- **Measured:** Mohamed Ibrahim, 17 December 2026; Docker Engine 29.9.3, Windows 11 Pro, Linux/amd64.
+- **Measured:** Standard: 1,652,365,485 bytes; slim: 202,784,652 bytes; reduction: 87.7%.
+- **Controlled variables:** Identical source, dependencies, Docker instructions, and non-root user; only the base image differed.
+- **Observed:** Local HTTP 200 responses and UID 10001. AWS deployment verified reporting, search, PostgreSQL, EBS persistence, and S3 integration.
 
-Evidence: [Docker optimization results](docker-optimization.md) and [Dockerfile](../../Dockerfile).
+Evidence: [optimization](docker-optimization.md), [experiment](experiment-results.md), [Dockerfile](../../Dockerfile), [deployment](../operations/aws-deployment.md).
 
 ## 6. Choice and Justification
 
-Alternative B is selected. The Python 3.13 slim image reduces the measured application image size by approximately 1,382.4 MiB while supporting the application functionality verified during local testing.
-
-This selection reduces local image storage requirements and supports the project's container optimization objective without changing the application architecture.
+Select `python:3.13-slim`. The measured reduction of 1,382.4 MiB (87.7%) lowers image storage requirements while preserving tested application functionality locally and on AWS.
 
 ## 7. Limitations
 
-The measured values represent Docker's reported uncompressed image size, not compressed download size, runtime memory, or deployment time.
-
-Build time and production workload performance were not compared. Final AWS deployment verification remains pending.
-
-The selection may be reconsidered if future dependencies require system packages that are unavailable or difficult to maintain in the slim image.
+Measurements represent uncompressed image size, not transfer size or runtime memory. Comparative build time and production performance were not measured. AWS measurements are not directly comparable with the controlled local experiment. Future dependencies may require additional packages.
