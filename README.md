@@ -16,6 +16,14 @@ The application is deployed on Amazon Web Services using a multi-container archi
 
 The final AWS deployment and all eight mandatory project tests have been successfully verified.
 
+## Application Demo
+
+A short demonstration of the Campus Lost and Found application deployed on AWS, showcasing item reporting, image uploads, search, filtering, and report retrieval.
+
+https://github.com/user-attachments/assets/c5740dd4-ff96-4015-b60f-6591287fb6d2
+
+---
+
 ## 2. Project Objectives
 
 - Provide a centralized lost-and-found reporting platform.
