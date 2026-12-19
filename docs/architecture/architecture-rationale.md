@@ -228,7 +228,7 @@ These decisions are supported by documented alternatives, technical criteria, re
 - Public IPv4 addresses may change after EC2 stop/start.
 - Application access uses restricted HTTP rather than production HTTPS.
 - The Learner Lab instance profile limits custom IAM configuration and complete permission inspection.
-- The unauthorized-source SSH test remains conditional pending independent network verification.
+- Unauthorized-source SSH access restrictions were successfully verified on 2026-12-19 using two different Internet networks. Authorized TCP port 22 access succeeded before and after the blocked unauthorized connection attempt.
 - Comparative EC2 load testing and EBS performance benchmarking were not performed.
 - The controlled Docker experiment measures image size rather than production performance.
 - Snapshot recovery was verified manually; automated backup scheduling is not implemented.

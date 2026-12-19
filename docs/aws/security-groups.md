@@ -50,30 +50,47 @@ Flask accesses PostgreSQL using the Compose service name db and port 5432.
 
 ## 4. Final validation results
 
-Validation date: 2026-12-18.
+Validation dates: 2026-12-18 and 2026-12-19.
 
 | Test | Expected result | Actual result | Status |
 |---|---|---|---|
 | NET-01: Application reachability | HTTP 200 | HTTP 200 in 0.355031 seconds | PASS |
 | NET-02: External PostgreSQL access | Connection blocked | TCP timeout after 5.014 seconds | PASS |
-| NET-03: Unauthorized SSH access | Connection blocked | CloudShell TCP timeout after 5.01 seconds | Conditional PASS |
+| NET-03: Unauthorized SSH access | Connection blocked | Blocked from an unauthorized Wi-Fi network; authorized TCP 22 access succeeded before and after | PASS |
 | Authorized SSH access | Successful connection | TCP connection and SSH login successful | PASS |
 | PostgreSQL host port publishing | No host binding | Empty port bindings | PASS |
 | Infrastructure verification | All checks passed | 10/10 checks passed | PASS |
 
-## 5. Unauthorized SSH test limitation
+## 5. Unauthorized SSH Verification
 
-AWS CloudShell was used as an external test client because a second local Internet connection was unavailable.
+### Initial Verification — 2026-12-18
 
-Its observed public IPv4 address was outside the authorized SSH CIDR.
+AWS CloudShell was initially used as an external test client because a second local Internet connection was unavailable.
 
-The TCP connection attempt timed out, while SSH access from the authorized administrator connection succeeded.
+The TCP connection attempt timed out after 5.01 seconds, while authorized SSH access succeeded.
 
-No security group rules were weakened during testing.
+The initial result was conditional because routing limitations between CloudShell and the target address could not be independently excluded.
 
-The result is consistent with the configured security group restrictions. However, routing limitations between CloudShell and the target address cannot be independently excluded.
+### Final Verification — 2026-12-19
 
-The result is therefore recorded as a conditional pass rather than conclusive proof that the security group alone caused the timeout.
+A follow-up test was performed using the same Windows workstation connected to two different Internet networks.
+
+| Verification | Result |
+|---|---|
+| Authorized mobile hotspot TCP 22 access before testing | Successful |
+| Alternative Wi-Fi public IP outside the authorized CIDR | Confirmed |
+| Alternative Wi-Fi Internet connectivity | Successful |
+| Alternative Wi-Fi outbound TCP 22 access to GitHub | Successful |
+| Alternative Wi-Fi TCP 22 access to EC2 | Blocked |
+| Authorized mobile hotspot TCP 22 access after testing | Successful |
+
+No security group rules were modified or weakened during testing.
+
+The follow-up results provide practical verification of the configured SSH access restriction and resolve the outstanding NET-03 test.
+
+**Final NET-03 status: PASS.**
+
+The initial CloudShell limitation is retained as historical context.
 
 ## 6. Evidence and implementation history
 
@@ -90,5 +107,8 @@ Final evidence:
 - evidence/milestone-c/networking/14-final-deployment-verification.png
 - evidence/milestone-c/networking/15a-final-infrastructure-verification.png
 - evidence/milestone-c/networking/15b-final-infrastructure-verification.png
+- evidence/milestone-c/network-security/net-03/01-authorized-ssh-before.png
+- evidence/milestone-c/network-security/net-03/02-unauthorized-ssh-test.png
+- evidence/milestone-c/network-security/net-03/03-authorized-ssh-after.png
 
 Detailed connectivity results are maintained in tests/network-security-results.md.
