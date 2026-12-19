@@ -308,22 +308,55 @@ The failure is identified using service status and logs, the affected service is
 
 **Planned evidence:** Failure symptoms, service status, error logs, recovery commands, and successful post-recovery retrieval.
 
+#### Actual Execution Note — 2026-12-18
+
+The operational failure test was performed by deliberately stopping the application container instead of the database container.
+
+The application endpoint became unavailable while PostgreSQL remained healthy and continued accepting connections.
+
+Docker Compose service status and application logs were inspected to identify the stopped service. The application container was then manually restarted.
+
+Successful HTTP responses and preservation of the existing database records were verified after recovery.
+
+The measured elapsed time from the controlled stop to successful recovery verification was 71 seconds, including manual diagnosis and verification.
+
+This test demonstrates controlled service failure diagnosis and manual recovery. It does not represent an unexpected database crash or automatic container recovery test.
+
+**Final result: PASS.**
+
 ## 6. Test Execution Record
 
-The following table records the initial execution status of the mandatory project tests.
+The mandatory project tests were executed during Milestone C using the final AWS deployment and supporting local verification environments.
 
-Detailed actual results and evidence references must be added after execution.
+The following table records the final execution results as of 2026-12-19.
 
 | Test ID | Execution Date | Actual Result | Pass / Fail | Evidence Reference |
 |---|---|---|---|---|
-| T1 | Pending | Not executed under this plan | Pending | Pending |
-| T2 | Pending | Not executed under this plan | Pending | Pending |
-| T3 | Pending | Not executed under this plan | Pending | Pending |
-| T4 | Pending | Not executed under this plan | Pending | Pending |
-| T5 | Pending | Not executed under this plan | Pending | Pending |
-| T6 | Pending | Not executed under this plan | Pending | Pending |
-| T7 | Pending | Not executed under this plan | Pending | Pending |
-| T8 | Pending | Not executed under this plan | Pending | Pending |
+| T1 | 2026-12-18 | Deployed application returned HTTP 200 and supported the report and search workflow. | PASS | [Network Security Results](network-security-results.md) |
+| T2 | 2026-12-18 | Application and PostgreSQL containers were healthy and communicated through the Docker Compose network. | PASS | [AWS Deployment](../docs/operations/aws-deployment.md) |
+| T3 | 2026-12-18 | Database records survived container recreation and EC2 stop/start using EBS-backed storage. | PASS | [Persistence and Recovery Results](persistence-recovery-results.md) |
+| T4 | 2026-12-18 | S3 versioning, previous-version retrieval, and blocked anonymous object access were verified. | PASS | [Storage Security Results](storage-security-results.md) |
+| T5 | 2026-12-18 | An EBS snapshot was restored to a separate recovery volume and existing data was retrieved successfully. | PASS | [Persistence and Recovery Results](persistence-recovery-results.md) |
+| T6 | 2026-12-18 to 2026-12-19 | Authorized access, blocked PostgreSQL access, unauthorized SSH restrictions, and IAM allowed and denied operations were verified. | PASS | [Network Security Results](network-security-results.md), [IAM Permission Matrix](../docs/aws/iam-permission-matrix.md) |
+| T7 | 2026-12-18 | The reusable AWS CLI inspection script executed successfully and was reproduced from a separate workspace. | PASS | [Inspection Script](../scripts/inspect-infrastructure.sh) |
+| T8 | 2026-12-18 | Controlled application container failure was diagnosed and recovered without losing existing database records. | PASS | [Final Testing Results](final-test-results.md) |
+
+### Final Execution Summary
+
+| Metric | Result |
+|---|---|
+| Mandatory tests | 8 |
+| Passed | 8 |
+| Failed | 0 |
+| Conditional | 0 |
+| Pending | 0 |
+| Pass rate | 100% |
+
+The initial conditional unauthorized SSH result was resolved through follow-up verification on 2026-12-19 using two different Internet networks.
+
+Documented AWS Academy Learner Lab restrictions and IAM policy inspection limitations remain applicable.
+
+Additional application integration testing verified S3 image cleanup following a simulated database insertion failure on 2026-12-19.
 
 ## 7. Existing Supporting Test Results
 
@@ -334,6 +367,11 @@ Previously documented testing results are available in:
 - [Application Testing Evidence](../evidence/milestone-b/application-testing/)
 - [Search Testing Evidence](../evidence/milestone-b/search-testing/)
 - [Networking Evidence](../evidence/milestone-b/networking/)
+- [Persistence and Recovery Results](persistence-recovery-results.md)
+- [Storage Security Results](storage-security-results.md)
+- [AWS Deployment](../docs/operations/aws-deployment.md)
+- [Final Testing Results](final-test-results.md)
+- [Final NET-03 Evidence](../evidence/milestone-c/network-security/net-03/)
 
 Existing results must be reviewed against the mandatory test criteria before being used to establish a pass or fail outcome.
 

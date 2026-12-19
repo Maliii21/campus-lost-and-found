@@ -1,4 +1,4 @@
-﻿# Storage and Security Test Results
+# Storage and Security Test Results
 
 ## 1. Test Information
 
@@ -81,7 +81,7 @@ Verified object key:
 
 - Full IAM managed policy contents could not be inspected.
 - Strict least privilege was not established.
-- Database failure image cleanup was implemented but not tested.
+- S3 cleanup was verified using a simulated database insertion failure; a real PostgreSQL outage and other failure scenarios were not tested.
 - Presigned URL expiration was configured to 300 seconds;
   expiration behavior was not independently tested.
 - Image content decoding was not tested.
@@ -98,3 +98,65 @@ Directory: evidence/milestone-c/storage/
 - 26: Boto3 workload identity.
 - 27: Application image display.
 - 28: PostgreSQL and S3 object key verification.
+
+
+## 9. Additional Milestone C Test - S3 Failure Cleanup
+
+- Related issue: #14
+- Test ID: APP-06
+- Execution date: 2026-12-19
+- Environment: Deployed AWS EC2 application container
+- Method: Flask Test Client and controlled fault injection
+- Test input: Synthetic PNG image, 68 bytes
+
+### Objective
+
+Verify that an uploaded S3 image version is removed when
+report insertion fails after a successful image upload.
+
+### Procedure
+
+1. Verify application and database health and record the existing reports.
+2. Submit a synthetic report through the Flask Test Client.
+3. Verify the uploaded S3 object and capture its version ID.
+4. Simulate an insertion failure using unittest.mock.
+5. Allow the actual application cleanup function to execute.
+6. Verify that no versions or delete markers remain for the test key.
+7. Confirm application health and preservation of existing report records.
+
+### Results
+
+| Verification | Expected | Actual | Result |
+|---|---|---|---|
+| S3 image upload | Object created | 68-byte object created | PASS |
+| Insertion failure | Controlled exception | RuntimeError | PASS |
+| HTTP response | 500 | 500 | PASS |
+| Insertion function calls | 1 | 1 | PASS |
+| Cleanup function calls | 1 | 1 | PASS |
+| Remaining versions or markers | 0 | 0 | PASS |
+| Existing report records | 4 | 4 | PASS |
+| Application container | Healthy | Healthy | PASS |
+| PostgreSQL container | Healthy | Healthy | PASS |
+| Home endpoint | HTTP 200 | HTTP 200 | PASS |
+| Search endpoint | HTTP 200 | HTTP 200 | PASS |
+
+Test execution: 11:23:23 UTC.
+Post-test verification: 11:24:14 UTC.
+
+**Final result: PASS**
+
+The S3 upload and version deletion were real AWS operations.
+The database insertion failure was simulated within a separate
+Python process. The running application and database services
+were not stopped.
+
+The four existing report IDs, item names, report types and image
+keys remained unchanged.
+
+This test verifies the controlled failure cleanup path but does
+not establish successful cleanup for every possible failure.
+
+### Supporting Evidence
+
+- [S3 cleanup failure test](../evidence/milestone-c/final-testing/01-s3-cleanup-failure-test.png)
+- [Post-cleanup verification](../evidence/milestone-c/final-testing/02-post-cleanup-verification.png)

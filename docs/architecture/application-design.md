@@ -1,4 +1,30 @@
-﻿# Application Design
+# Application Design
+
+
+## Milestone C - Final Integration Update
+
+Updated: 19 December 2026.
+
+The original design and local testing sections below are retained
+as historical development records.
+
+The final application is deployed on AWS EC2 using Docker Compose,
+PostgreSQL with EBS-backed persistent storage, and private Amazon S3
+image storage.
+
+The storage interface now supports S3 image upload, temporary
+presigned image retrieval and image version cleanup following
+failed report creation.
+
+S3 cleanup was verified on AWS using controlled database insertion
+failure simulation on 19 December 2026.
+
+See:
+
+- [Final architecture rationale](architecture-rationale.md)
+- [S3 configuration](../aws/s3-configuration.md)
+- [Storage security test results](../../tests/storage-security-results.md)
+
 
 ## 1. Overview
 

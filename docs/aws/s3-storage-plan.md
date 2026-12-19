@@ -1,4 +1,4 @@
-﻿# S3 Storage Plan
+# S3 Storage Plan
 
 ## 1. Purpose
 
@@ -79,6 +79,6 @@ Implemented on 2026-12-18.
 Image upload, authorized retrieval, version recovery,
 anonymous access denial and PostgreSQL integration were verified.
 
-The database failure cleanup path remains untested on AWS.
+The database failure cleanup path was verified on AWS on 2026-12-19 using controlled fault injection. The temporary object version was deleted successfully, with no remaining versions or delete markers.
 
 See s3-configuration.md for implementation details.

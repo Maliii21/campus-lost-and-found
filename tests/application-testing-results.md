@@ -16,7 +16,9 @@ Final verification evidence:
 - [Network security results](network-security-results.md)
 - [Requirements traceability matrix](../docs/requirements-traceability.md)
 
-The unauthorized-source SSH verification remains conditional under Issue #10. S3 image cleanup following database insertion failure was implemented but has not been independently tested on AWS.
+The unauthorized-source SSH verification under Issue #10 was successfully completed on 19 December 2026 using two different Internet networks. Authorized TCP port 22 access succeeded before and after the blocked unauthorized connection attempt.
+
+S3 image cleanup following a simulated database insertion failure was verified on AWS on 19 December 2026. The temporary image version was removed successfully, and all four existing report records were preserved.
 
 The original local test results below remain unchanged.
 

@@ -1,4 +1,4 @@
-﻿# IAM Permission Matrix
+# IAM Permission Matrix
 
 ## Project Information
 
@@ -45,7 +45,7 @@
 | s3:GetObjectVersion | Allowed | Allowed |
 | s3:GetObject | Allowed for authorized identity | Allowed |
 | s3:GetObject without authentication | Denied | AccessDenied |
-| s3:DeleteObjectVersion | Required for failed upload cleanup | Not tested |
+| s3:DeleteObjectVersion | Required for failed upload cleanup | Allowed - verified on 2026-12-19 |
 
 ## 3. Least-Privilege Assessment
 

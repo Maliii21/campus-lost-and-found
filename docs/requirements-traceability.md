@@ -21,7 +21,7 @@ This matrix maps the compulsory technical requirements defined in Section 5 of t
 | ID | Requirement | Implementation and Verification | Evidence | Tests | Status |
 |---|---|---|---|---|---|
 | R1 | EC2: cloud compute and application delivery | Amazon Linux 2023 on t3.small in us-east-1a. Documented AMI, bootstrap, instance selection, restricted inbound access, and working deployed application. | [EC2 configuration](aws/ec2-configuration.md), [server bootstrap](aws/server-bootstrap.md), [AWS deployment](operations/aws-deployment.md), [Decision 01](research/decision-01.md) | T1, T2 | Implemented and verified |
-| R2 | VPC and network isolation | Custom VPC, public and private subnets, route tables, Internet Gateway, and restricted security group. PostgreSQL port is not published or allowed by the security group. Application access and database isolation verified. | [VPC configuration](aws/vpc-configuration.md), [security groups](aws/security-groups.md), [network tests](../tests/network-security-results.md) | T6 | Implemented — conditional verification |
+| R2 | VPC and network isolation | Custom VPC, public and private subnets, route tables, Internet Gateway, and restricted security group. Application access, database isolation and unauthorized SSH access restrictions were verified. | [VPC configuration](aws/vpc-configuration.md), [security groups](aws/security-groups.md), [network tests](../tests/network-security-results.md) | T6 | Implemented — verified |
 | R3 | IAM and access control | Existing LabInstanceProfile provides temporary role credentials. IAM permission matrix, allowed operations, and denied-action evidence documented. No embedded AWS access keys. | [IAM configuration](aws/iam-configuration.md), [IAM permission matrix](aws/iam-permission-matrix.md), [storage security tests](../tests/storage-security-results.md) | T6 | Verified using Learner Lab alternative |
 | R4 | EBS: persistent block storage and recovery | Separate encrypted 10 GiB gp3 volume, ext4 filesystem, automatic mounting, and direct PostgreSQL bind mount. Persistence verified after container recreation and EC2 stop/start. Snapshot restored to a separate recovery volume. | [EBS configuration](aws/ebs-configuration.md), [backup and restore](operations/backup-restore.md), [persistence tests](../tests/persistence-recovery-results.md), [Decision 02](research/decision-02.md) | T3, T5 | Implemented and verified |
 | R5 | S3: object storage, versioning and protected sharing | Private S3 image bucket with versioning, SSE-S3 encryption, Block Public Access, role-authorized uploads, and presigned image retrieval. Previous object version retrieved successfully. | [S3 configuration](aws/s3-configuration.md), [storage security tests](../tests/storage-security-results.md), [AWS deployment](operations/aws-deployment.md) | T1, T4 | Implemented and verified |
@@ -38,7 +38,7 @@ This matrix maps the compulsory technical requirements defined in Section 5 of t
 | T3 | Persistence after container recreation | PASS |
 | T4 | S3 version history and controlled object access | PASS |
 | T5 | EBS snapshot recovery | PASS |
-| T6 | Network boundaries and IAM access control | CONDITIONAL |
+| T6 | Network boundaries and IAM access control | PASS |
 | T7 | AWS CLI and reusable script execution | PASS |
 | T8 | Operational failure diagnosis and recovery | PASS |
 
@@ -68,4 +68,4 @@ Detailed test procedures and evidence are maintained in the corresponding test a
 
 All eight compulsory technical requirements are mapped to the implemented architecture and available supporting evidence.
 
-The matrix distinguishes verified functionality from conditional verification, Learner Lab restrictions, and deferred operational activities. Remaining verification items must be reflected consistently in the final test results and technical report.
+The matrix records the verified functionality and mandatory test results, while preserving documented Learner Lab restrictions and deferred operational activities. All eight mandatory tests achieved PASS following the final unauthorized SSH verification on 2026-12-19. IAM policy inspection limitations remain documented.
