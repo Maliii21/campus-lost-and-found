@@ -113,6 +113,124 @@ output is saved in
 The optimized-image comparison is documented in
 [Docker Image Optimization](../research/docker-optimization.md).
 
-EC2 deployment, EBS mounting, S3 access, and recovery procedures remain
-dependent on coordination with the AWS infrastructure and storage
-owners.
+## AWS EC2 Troubleshooting — Milestone C
+
+The AWS deployment was verified on 18 December 2026 using Amazon Linux 2023, Docker Engine 25.0.14, and Docker Compose v2.29.7.
+
+### AWS Compose Commands
+
+Run the following commands through SSH from the active deployment directory:
+
+```bash
+cd ~/campus-maryam-verification
+
+dc() {
+    docker compose -p campus-lost-and-found \
+        -f compose.yaml -f compose.aws.yaml "$@"
+}
+
+dc ps
+dc logs --tail=100 app db
+```
+
+The explicit project name preserves the existing Compose project and its named uploads volume when deploying from a different directory.
+
+### Compose Reports That Services Are Not Running
+
+After the clean redeployment, Compose initially reported that the app and database services were not running, although all application routes returned HTTP 200.
+
+The cause was an omitted project name. Compose inferred the project name from the new directory instead of using the existing `campus-lost-and-found` project.
+
+The issue was resolved by explicitly specifying `-p campus-lost-and-found`. No container restart or rebuild was required.
+
+### EBS Mount Verification
+
+Before starting or recreating containers, verify that the EBS filesystem is mounted:
+
+```bash
+findmnt /mnt/ebs-data
+mountpoint -q /mnt/ebs-data && echo "EBS mount: PASS"
+sudo stat -c '%u:%g %a %n' /mnt/ebs-data/postgres
+```
+
+The PostgreSQL data directory must use the EBS-backed bind mount:
+
+- Host: `/mnt/ebs-data/postgres`
+- Container: `/var/lib/postgresql/data`
+- Ownership: UID 999, GID 999
+- Permissions: 700
+
+If the mount is missing, do not start the database. Coordinate with the storage owner to restore the correct mount.
+
+### Database Connectivity
+
+```bash
+dc ps
+dc exec -T db pg_isready -U app_user -d lostfound
+dc logs --tail=100 db
+```
+
+The application communicates with PostgreSQL using the internal Compose service name `db` and port `5432`.
+
+PostgreSQL must not publish its port to the EC2 host.
+
+A historical PostgreSQL log entry reported that the role `root` did not exist. The explicit readiness check using `app_user` succeeded. The exact source of the historical log entry was not independently established.
+
+### S3 Image Access
+
+Verify that the application uses the EC2 IAM role:
+
+```bash
+dc exec -T app python -c "import boto3; print(boto3.Session().get_credentials().method)"
+```
+
+Expected result:
+
+```text
+iam-role
+```
+
+If image uploads or retrieval fail, check the application logs, configured bucket, AWS region, object prefix, and instance-role permissions.
+
+Do not store permanent AWS access keys in the application image or repository. Private images are retrieved using temporary presigned URLs.
+
+### Service Restart and Recovery
+
+```bash
+dc restart app
+dc ps
+dc logs --tail=50 app
+curl -I http://localhost:5000/
+```
+
+For a controlled container recreation, first verify the EBS mount and coordinate temporary downtime with the team:
+
+```bash
+mountpoint -q /mnt/ebs-data &&
+dc up -d --no-build --force-recreate --wait --wait-timeout 120
+```
+
+Do not use `down --volumes` during routine deployment or troubleshooting. Preserve the existing EBS data directory and named uploads volume.
+
+### Verified AWS Results
+
+The clean redeployment and subsequent verification confirmed:
+
+- Both application and database containers were healthy.
+- PostgreSQL accepted connections.
+- The database used the EBS-backed bind mount.
+- PostgreSQL had no published host port.
+- The application ran as non-root UID 10001.
+- Flask debug mode was disabled.
+- AWS authentication used the instance IAM role.
+- Home, report, and search routes returned HTTP 200.
+- Both existing database records survived container recreation.
+- The existing S3 image remained visible after redeployment.
+- New Lost and Found reports were successfully created and retrieved.
+- Four database records and two S3 report images were verified.
+
+The controlled application failure and recovery test is documented separately in [Failure Recovery](failure-recovery.md).
+
+### Supporting Evidence
+
+See [AWS deployment evidence](../../evidence/milestone-c/docker-deployment/) for the clean build, container recreation, runtime verification, application workflows, and database and S3 integration results.

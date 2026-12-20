@@ -1,0 +1,88 @@
+services:
+  app:
+    build:
+      args:
+        INSTALL_BONUS: "true"
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-qwen2.5:0.5b}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o-mini}"
+      MCP_URL: http://mcp:8765/mcp
+      MCP_AGENT_TOKEN: "${MCP_AGENT_TOKEN:?Set MCP_AGENT_TOKEN in .env}"
+    depends_on:
+      mcp:
+        condition: service_started
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_BONUS: "true"
+    command: ["python", "-m", "app.mcp_server"]
+    restart: unless-stopped
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_RESOURCE_URL: "${MCP_RESOURCE_URL:-http://mcp:8765/mcp}"
+      MCP_AGENT_TOKEN: "${MCP_AGENT_TOKEN:?Set MCP_AGENT_TOKEN in .env}"
+      MCP_API_TOKEN: "${MCP_API_TOKEN:-}"
+      MCP_API_TOKENS: "${MCP_API_TOKENS:-}"
+      MCP_READ_TOKEN: "${MCP_READ_TOKEN:-}"
+      MCP_WRITE_TOKEN: "${MCP_WRITE_TOKEN:-}"
+      POSTGRES_DB: "${POSTGRES_DB:-lostfound}"
+      POSTGRES_USER: "${POSTGRES_USER:-app_user}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  reverse-proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      MCP_DOMAIN: "${MCP_DOMAIN:-localhost}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      mcp:
+        condition: service_started
+    networks:
+      - app-network
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app-network
+
+  ollama-init:
+    image: ollama/ollama:latest
+    restart: "no"
+    environment:
+      OLLAMA_HOST: ollama:11434
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:0.5b}"
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull $${OLLAMA_MODEL:-qwen2.5:0.5b}"]
+    depends_on:
+      ollama:
+        condition: service_started
+    networks:
+      - app-network
+
+volumes:
+  caddy_data:
+  caddy_config:
+  ollama_data:

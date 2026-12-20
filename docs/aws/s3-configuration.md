@@ -1,4 +1,4 @@
-﻿# S3 Configuration
+# S3 Configuration
 
 ## 1. Deployment Information
 
@@ -120,8 +120,8 @@ The image was successfully displayed in the search results.
 
 ## 9. Limitations
 
-- The failed database insertion cleanup path was implemented
-  but not tested against AWS.
+- S3 image cleanup was verified on 2026-12-19 using a simulated
+  database insertion failure. A real PostgreSQL outage was not tested.
 - Image validation checks extension and size, not decoded
   image content.
 - Presigned URLs are temporary bearer URLs, not per-user

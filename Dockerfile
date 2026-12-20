@@ -12,6 +12,10 @@ RUN groupadd --system --gid 10001 app \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+ARG INSTALL_BONUS=false
+COPY requirements-bonus.txt .
+RUN if [ "$INSTALL_BONUS" = "true" ]; then pip install --no-cache-dir -r requirements-bonus.txt; fi
+
 COPY --chown=app:app app ./app
 
 USER app

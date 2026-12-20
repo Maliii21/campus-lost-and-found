@@ -1,5 +1,27 @@
 # Application Local Testing Results
 
+## Milestone C — Final Integration Update
+
+**Updated:** 19 December 2026
+
+This document preserves the original Milestone B local application testing results. Statements identifying AWS integration as pending reflect the project status at the time of those tests.
+
+Subsequent Milestone C verification confirmed successful AWS deployment, EBS-backed database persistence, S3 image upload and controlled retrieval, IAM role-based access, and snapshot recovery.
+
+Final verification evidence:
+
+- [AWS deployment and application integration](../docs/operations/aws-deployment.md)
+- [Storage security and S3 integration results](storage-security-results.md)
+- [Persistence and recovery results](persistence-recovery-results.md)
+- [Network security results](network-security-results.md)
+- [Requirements traceability matrix](../docs/requirements-traceability.md)
+
+The unauthorized-source SSH verification under Issue #10 was successfully completed on 19 December 2026 using two different Internet networks. Authorized TCP port 22 access succeeded before and after the blocked unauthorized connection attempt.
+
+S3 image cleanup following a simulated database insertion failure was verified on AWS on 19 December 2026. The temporary image version was removed successfully, and all four existing report records were preserved.
+
+The original local test results below remain unchanged.
+
 ## 1. Testing Overview
 
 - **Project:** Campus Lost-and-Found
