@@ -6,6 +6,38 @@ CSE363 — Cloud Computing Course Project
 
 **Milestone C — Final Submission Preparation**
 
+**Optional bonus** — See [Campus AI Assistant and MCP](docs/bonus-ai-mcp.md) for the MCP server, AI agent, authentication, Claude/Codex setup, and AWS HTTPS deployment.
+
+## Bonus Quick Start
+
+Configure secure values in `.env`, then start the local or AWS bonus stack:
+
+```powershell
+docker compose -f compose.yaml -f compose.bonus.yaml up --build -d
+```
+
+For AWS with EBS persistence:
+
+```bash
+docker compose -p campus-lost-and-found \
+  -f compose.yaml -f compose.aws.yaml -f compose.bonus.yaml \
+  up --build -d
+```
+
+The MCP endpoint is `/mcp`. Every MCP request requires `Authorization: Bearer <token>`. Use `MCP_READ_TOKEN` for Claude/Codex demonstrations and `MCP_WRITE_TOKEN` only for explicit report creation.
+
+Codex configuration:
+
+```text
+export MY_PROJECT_MCP_TOKEN="<read-or-write-token>"
+```
+
+```toml
+[mcp_servers.campus_lost_found]
+url = "https://mcp.example.edu/mcp"
+bearer_token_env_var = "MY_PROJECT_MCP_TOKEN"
+```
+
 ## 1. Project Overview
 
 Campus Lost-and-Found is a cloud-based application designed to help university students, faculty, and staff report, search for, and recover lost or found personal belongings.

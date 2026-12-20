@@ -251,6 +251,50 @@ Both the application and PostgreSQL containers should report healthy.
 
 Open the application using the current EC2 public IPv4 address and port 5000 from an authorized network.
 
+## Bonus MCP Deployment
+
+Configure these additional values in `.env`:
+
+```text
+OPENAI_API_KEY=<model-provider-key>
+OPENAI_MODEL=gpt-4o-mini
+MCP_AGENT_TOKEN=<random-write-token>
+MCP_READ_TOKEN=<random-read-token>
+MCP_WRITE_TOKEN=<random-write-token>
+MCP_URL=http://mcp:8765/mcp
+MCP_RESOURCE_URL=https://mcp.example.edu/mcp
+MCP_DOMAIN=mcp.example.edu
+```
+
+Point `MCP_DOMAIN` to the EC2 public IPv4 address with an A record, open TCP 80 and 443 in the security group, and keep PostgreSQL and MCP ports unpublished.
+
+Use the AWS, bonus, and application Compose files together:
+
+```bash
+docker compose -p campus-lost-and-found \
+  -f compose.yaml -f compose.aws.yaml -f compose.bonus.yaml \
+  config --quiet
+
+docker compose -p campus-lost-and-found \
+  -f compose.yaml -f compose.aws.yaml -f compose.bonus.yaml \
+  up --build -d
+
+docker compose -p campus-lost-and-found \
+  -f compose.yaml -f compose.aws.yaml -f compose.bonus.yaml \
+  ps
+```
+
+Caddy serves the Flask application and proxies `/mcp` to the internal MCP container. Verify HTTPS and authentication:
+
+```bash
+curl -i https://mcp.example.edu/mcp
+curl -i https://mcp.example.edu/mcp \
+  -H "Authorization: Bearer <MCP_READ_TOKEN>" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
 ## 11. Clean Redeployment and Data Preservation
 
 Coordinate temporary downtime with the team before recreating the running containers.

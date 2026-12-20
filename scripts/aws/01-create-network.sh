@@ -63,13 +63,21 @@ echo "Public RT: $PUBLIC_RT_ID | Private RT: $PRIVATE_RT_ID"
 # ---- Security group --------------------------------------------------------
 if [ -z "${APP_SG_ID:-}" ]; then
   APP_SG_ID=$(aws ec2 create-security-group --group-name "${PROJECT}-app-sg" \
-    --description "Campus Lost-and-Found app: HTTP app port + admin SSH" --vpc-id "$VPC_ID" \
+    --description "Campus Lost-and-Found app: HTTPS proxy + admin SSH" --vpc-id "$VPC_ID" \
     --tag-specifications "$(tag_spec security-group app-sg)" --query GroupId --output text)
-  aws ec2 authorize-security-group-ingress --group-id "$APP_SG_ID" --protocol tcp --port "$APP_PORT" --cidr "$APP_CIDR" >/dev/null
   aws ec2 authorize-security-group-ingress --group-id "$APP_SG_ID" --protocol tcp --port 22 --cidr "$SSH_CIDR" >/dev/null
   # No rule for 5432: PostgreSQL is only reachable over the Docker Compose network.
   # Outbound: default allow-all is kept (OS/Docker packages, Docker Hub, S3). Justified in docs/aws/security-groups.md
   save_state APP_SG_ID "$APP_SG_ID"
 fi
+for port in 80 443; do
+  rule_count=$(aws ec2 describe-security-groups --group-ids "$APP_SG_ID" \
+    --query "length(IpPermissions[?IpProtocol=='tcp' && FromPort==\`${port}\` && ToPort==\`${port}\`])" \
+    --output text)
+  if [ "$rule_count" = "0" ]; then
+    aws ec2 authorize-security-group-ingress --group-id "$APP_SG_ID" \
+      --protocol tcp --port "$port" --cidr "$APP_CIDR" >/dev/null
+  fi
+done
 echo "Security group: $APP_SG_ID"
 echo "Done. IDs saved in $STATE_FILE"

@@ -61,6 +61,10 @@ def create_app():
 
     app.register_blueprint(main)
 
+    from .assistant_routes import assistant
+
+    app.register_blueprint(assistant)
+
     # Handle oversized HTTP requests
     @app.errorhandler(413)
     def request_too_large(error):

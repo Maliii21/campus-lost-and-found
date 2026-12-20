@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant | Campus Lost-and-Found{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <section class="col-lg-8">
+    <h1>Campus AI Assistant</h1>
+    <p class="text-muted">Search campus reports or ask to submit a report. The assistant uses the campus MCP tools.</p>
+    <form method="post" class="card card-body mb-4">
+      <label for="message" class="form-label">Your request</label>
+      <textarea id="message" name="message" class="form-control" rows="4" maxlength="2000" required placeholder="Find recent lost keys near the library.">{{ message }}</textarea>
+      <button class="btn btn-primary mt-3 align-self-start" type="submit">Run assistant</button>
+    </form>
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    {% if result %}
+      <h2>Response</h2>
+      <div class="card card-body mb-4" style="white-space: pre-wrap">{{ result.answer }}</div>
+      <h2>Tool calls</h2>
+      <ul class="list-group">
+        {% for call in result.trace %}
+          <li class="list-group-item"><strong>{{ call.tool }}</strong> · {{ call.status }}<pre class="mb-0 mt-2">{{ call.arguments | tojson(indent=2) }}</pre></li>
+        {% else %}
+          <li class="list-group-item">No tools were called.</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

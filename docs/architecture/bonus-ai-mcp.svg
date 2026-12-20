@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <rect width="1100" height="620" fill="#ffffff"/>
+  <style>
+    .box{fill:#dbeafe;stroke:#1e3a8a;stroke-width:2;rx:12}
+    .cloud{fill:#ede9fe;stroke:#5b21b6;stroke-width:2;rx:12}
+    .line{stroke:#334155;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .label{font-family:Arial,sans-serif;font-size:18px;fill:#0f172a}
+    .small{font-family:Arial,sans-serif;font-size:14px;fill:#334155}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <text x="550" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#0f172a">Campus Lost-and-Found AI Agent and MCP Architecture</text>
+  <rect x="30" y="100" width="180" height="100" class="box"/>
+  <text x="120" y="135" text-anchor="middle" class="label">Application AI Agent</text>
+  <text x="120" y="165" text-anchor="middle" class="small">Runtime MCP discovery</text>
+  <text x="120" y="188" text-anchor="middle" class="small">Tool-calling loop</text>
+  <rect x="30" y="260" width="180" height="90" class="cloud"/>
+  <text x="120" y="295" text-anchor="middle" class="label">Claude</text>
+  <text x="120" y="323" text-anchor="middle" class="small">Custom connector</text>
+  <rect x="30" y="390" width="180" height="90" class="cloud"/>
+  <text x="120" y="425" text-anchor="middle" class="label">Codex</text>
+  <text x="120" y="453" text-anchor="middle" class="small">MCP client</text>
+  <rect x="300" y="210" width="210" height="150" class="box"/>
+  <text x="405" y="250" text-anchor="middle" class="label">Caddy Reverse Proxy</text>
+  <text x="405" y="280" text-anchor="middle" class="small">Public HTTPS port 443</text>
+  <text x="405" y="305" text-anchor="middle" class="small">/mcp MCP route</text>
+  <text x="405" y="330" text-anchor="middle" class="small">/ web application route</text>
+  <rect x="600" y="210" width="180" height="150" class="box"/>
+  <text x="690" y="250" text-anchor="middle" class="label">MCP Server</text>
+  <text x="690" y="280" text-anchor="middle" class="small">Bearer authentication</text>
+  <text x="690" y="305" text-anchor="middle" class="small">3 typed tools</text>
+  <text x="690" y="330" text-anchor="middle" class="small">Streamable HTTP</text>
+  <rect x="870" y="210" width="200" height="150" class="box"/>
+  <text x="970" y="250" text-anchor="middle" class="label">Application Services</text>
+  <text x="970" y="280" text-anchor="middle" class="small">Validation</text>
+  <text x="970" y="305" text-anchor="middle" class="small">Least-privilege scopes</text>
+  <text x="970" y="330" text-anchor="middle" class="small">Report operations</text>
+  <rect x="870" y="410" width="200" height="100" class="box"/>
+  <text x="970" y="450" text-anchor="middle" class="label">PostgreSQL</text>
+  <text x="970" y="480" text-anchor="middle" class="small">EBS-backed on AWS</text>
+  <rect x="600" y="410" width="180" height="100" class="cloud"/>
+  <text x="690" y="450" text-anchor="middle" class="label">OpenAI API</text>
+  <text x="690" y="480" text-anchor="middle" class="small">LLM provider</text>
+  <path d="M210 150 L300 235" class="line"/>
+  <path d="M210 305 L300 285" class="line"/>
+  <path d="M210 435 L300 330" class="line"/>
+  <path d="M210 150 L600 230" class="line"/>
+  <path d="M510 285 L600 285" class="line"/>
+  <path d="M780 285 L870 285" class="line"/>
+  <path d="M970 360 L970 410" class="line"/>
+  <path d="M210 150 L600 450" class="line"/>
+  <text x="310" y="130" class="small">Bearer + Streamable HTTP</text>
+  <text x="220" y="515" class="small">MCP tools never access PostgreSQL directly; they call application report services.</text>
+</svg>

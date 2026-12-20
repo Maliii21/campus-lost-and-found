@@ -1,0 +1,8 @@
+{$MCP_DOMAIN:localhost} {
+	handle /mcp* {
+		reverse_proxy mcp:8765
+	}
+	handle {
+		reverse_proxy app:5000
+	}
+}
